@@ -259,7 +259,7 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ───── 저장 ───── */
 const KEY='blackout-maze-v1';
-const fresh=()=>({name:'',num:1+R(99),star:{},code:Array.from({length:6},()=>R(10)),miss:{},sec:0,all:false,snd:true,out:0,last:{},mz:1+R(1e9),dr:{},pos:null,seen:'',in:0,cir:{},pre:0,nick:'',room:''});
+const fresh=()=>({name:'',num:1+R(99),star:{},code:Array.from({length:6},()=>R(10)),miss:{},sec:0,all:false,snd:true,out:0,last:{},mz:1+R(1e9),dr:{},pos:null,seen:'',in:0,cir:{},pre:0,nick:''});
 let S=fresh();try{const o=localStorage.getItem(KEY);if(o)S={...S,...JSON.parse(o)};else{const p=JSON.parse(localStorage.getItem('blackout-plant-v1')||'{}');S.name=p.name||'';S.snd=p.snd??true;S.last=p.last||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};save();
 /* ───── 소리 ───── */
@@ -298,7 +298,7 @@ $('enter').onclick=()=>{sfx.tap();$('title').classList.add('enter');[0,.3,.6,.9]
 $('snd').onclick=()=>{S.snd=!S.snd;save();titleShow()};
 const full=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
 $('fs').onclick=full;$('again').onclick=()=>preShow();
-const renew=()=>modal('<h2>처음부터 다시 할까?</h2><p>모은 열쇠가 사라지고 미로와 문의 위치도 새로 바뀐다. 첫 화면의 OX 생존전부터 시작한다.</p>',[['새 미로 시작',()=>{const{snd,last,nick,room}=S;S={...fresh(),snd,last,nick,room};save();escaping=false;build();boot()}],['취소',()=>{}]]);
+const renew=()=>modal('<h2>처음부터 다시 할까?</h2><p>모은 열쇠가 사라지고 미로와 문의 위치도 새로 바뀐다. 첫 화면의 OX 생존전부터 시작한다.</p>',[['새 미로 시작',()=>{const{snd,last,nick}=S;S={...fresh(),snd,last,nick};save();escaping=false;build();boot()}],['취소',()=>{}]]);
 $('new').onclick=renew;
 const jump=()=>{modal(`<h2>방 바로 가기</h2><p>수업에서 필요한 방만 골라 연다. 푼 방의 열쇠도 얻는다.</p><div class="opt" style="margin-top:12px">${Q.map((q,i)=>`<button data-j="${i}">${i+1}. ${q.t} <span style="font-weight:400">(${q.s})${S.star[i]?' · 열쇠 얻음':''}</span></button>`).join('')}</div>`,[['닫기',()=>{}]]);$('dlg').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{$('veil').hidden=true;door0=-1;S.in=1;start(+b.dataset.j)})};
 $('jump').onclick=jump;
@@ -1049,60 +1049,73 @@ function relay(topic,onMsg,onState){
     ws.onclose=()=>{clearInterval(ping);if(up.delete(i))onState(up.size);if(!dead&&tries<4)setTimeout(()=>link(url,i,tries+1),1500*(tries+1))}};
   RELAY.forEach((u,i)=>link(u,i));
   return{send(o){const m=JSON.stringify({...o,m:(o.id||'')+'.'+(cnt++)+'.'+R(1e6)});seenId.add(JSON.parse(m).m);const b=pkt(0x30,[...str(topic),...TE.encode(m)]);up.forEach(i=>socks[i].readyState===1&&socks[i].send(b))},close(){dead=true;socks.forEach(w=>{try{w.close()}catch(e){}})}}}
+/* 도입용 아주 쉬운 문제: [문제, 정답(1=O), 0, 풀이] */
+const EZ=[['건전지에는 (+)극과 (−)극이 있다.',1,0,'건전지의 볼록 튀어나온 쪽이 (+)극이다.'],['자석의 N극과 S극은 서로 끌어당긴다.',1,0,'다른 극끼리는 끌어당기고 같은 극끼리는 밀어낸다.'],['나무젓가락은 자석에 척 달라붙는다.',0,0,'자석에는 철로 된 물체가 붙는다.'],['번개는 전기 때문에 생기는 현상이다.',1,0,'번개는 구름에 모인 전기가 한꺼번에 흐르는 현상이다.'],['젖은 손으로 콘센트를 만져도 안전하다.',0,0,'감전될 수 있으니 절대 만지면 안 된다.'],['건전지를 빼도 손전등은 계속 켜져 있다.',0,0,'전지가 없으면 전류가 흐르지 않는다.'],['겨울에 스웨터를 벗을 때 따닥거리는 것은 정전기 때문이다.',1,0,'옷이 서로 마찰하면서 정전기가 생긴다.'],['전선의 겉은 금속이고 속은 고무로 되어 있다.',0,0,'반대다. 속은 전기가 잘 통하는 금속이고 겉은 고무나 플라스틱이다.'],['스위치를 끄면 전구의 불이 꺼진다.',1,0,'스위치를 끄면 회로가 끊겨 전류가 흐르지 않는다.'],['나침반은 방향을 찾을 때 쓴다.',1,0,'나침반 바늘은 북쪽과 남쪽을 가리킨다.'],['선풍기는 전기를 이용해 날개를 돌린다.',1,0,'선풍기 속의 전동기가 날개를 돌린다.'],['철로 된 클립은 자석에 붙지 않는다.',0,0,'철은 자석에 잘 붙는다.']];
 const PC=['#e6a23c','#7fb069','#c98bb9','#e0785a','#8fa6d9','#5bb8b0','#d9688a'],T0=4000,TQ=12000,TR=4000; // 시작 카운트다운, 문제, 결과(ms)
+/* 모든 반이 같은 주소를 쓴다. 선생님 화면은 주소 뒤에 ?t=비밀값을 붙여 연다. 여기에는 비밀값의 SHA-256만 있다.
+   선생님 화면이 열려 있는 동안 접속해 있는 학생들이 그 시간의 참가자다. ?room=이름을 붙이면 대기실이 나뉜다 */
+const HOSTK='bc39d23335756bd44b631e12e0005f1c8163a661cc2ede80687fbd9eac5f7776',okT=new Map();
+const isHost=async t=>{if(!t||t.length>40)return false;if(okT.has(t))return okT.get(t);let v=false;try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));v=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')===HOSTK}catch(e){}if(okT.size<50)okT.set(t,v);return v};
+let TK=''; // 확인된 선생님 비밀값(이 탭에서만 기억)
+const nickGen=()=>pick(['번쩍','찌릿','반짝','씩씩한','용감한','똑똑한','신나는'])+pick(['전구','자석','번개','나침반','건전지','코일','전자','스위치'])+(10+R(90));
 const clean=t=>String(t??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g,'').trim().slice(0,8);
 let PX=null; // 첫 화면 상태
 function preShow(){
   if(PX)preEnd();run++;stopClock();view('pre');$('dark').hidden=true;$('dark').innerHTML='';
-  const q=new URLSearchParams(location.search).get('room');PX={id:'p'+Math.random().toString(36).slice(2,10),c:pick(PC),in:false,ppl:new Map(),n:0,g:null,net:null,room:clean(q??S.room??''),born:performance.now(),els:new Map(),sig:''};
+  const q=new URLSearchParams(location.search).get('room');PX={id:'p'+Math.random().toString(36).slice(2,10),c:pick(PC),in:false,ppl:new Map(),n:0,g:null,net:null,room:clean(q??''),host:!!TK,born:performance.now(),els:new Map(),sig:''};
   $('flags').innerHTML=Array.from({length:21},(_,i)=>{const x=20+i*58,u=x/1200,y=14+Math.sin(u*Math.PI*2)*22+8;return `<path d="M${x-17} ${y}H${x+17}L${x} ${y+36}Z" fill="${['#e85443','#2890d4','#7fb069','#c98a1c'][i%4]}"/>`}).join('');
-  preNet();preForm();const X=PX;let hb=0;const f=now=>{if(PX!==X)return;requestAnimationFrame(f);if(now-hb>2000){hb=now;preBeat()}preTick()};requestAnimationFrame(f);
+  preNet();preForm();if(!S.nick)S.nick=nickGen();save();preJoin();const X=PX;let hb=0;const f=now=>{if(PX!==X)return;requestAnimationFrame(f);if(now-hb>2000){hb=now;preBeat()}preTick()};requestAnimationFrame(f);
 }
 function preEnd(){const X=PX;if(!X)return;if(X.in)X.net?.send({k:'bye',id:X.id});PX=null;setTimeout(()=>X.net?.close(),300)}
 function preNet(){const X=PX;X.net?.close();X.ppl.clear();X.n=0;X.net=relay('JeongAnKang/electric_circuit/ox/v1/'+encodeURIComponent(X.room||'all'),o=>PX===X&&preMsg(o),n=>{if(PX===X){X.n=n;preBeat()}})}
-function preBeat(){const X=PX;if(!X)return;const now=performance.now();X.ppl.forEach((p,i)=>{if(now-p.t>9000)X.ppl.delete(i)});if(X.in&&X.n)X.net.send({k:'hi',id:X.id,nick:S.nick,c:PC.indexOf(X.c),r:X.r,...(X.g?{g:[X.g.seed,X.g.b,Math.round(now-X.g.t0)]}:{})})}
+function preBeat(){const X=PX;if(!X)return;const now=performance.now();X.ppl.forEach((p,i)=>{if(now-p.t>9000)X.ppl.delete(i)});if(X.in&&X.n)X.net.send({k:'hi',id:X.id,nick:X.host?'선생님':S.nick,...(X.host?{t:TK}:{}),c:PC.indexOf(X.c),r:X.r,...(X.g?{g:[X.g.seed,X.g.b,Math.round(now-X.g.t0)]}:{})})}
 function preMsg(o){const X=PX,now=performance.now();if(typeof o.id!=='string'||o.id.length>12||o.id===X.id)return;
   if(o.k==='bye')return void X.ppl.delete(o.id);
-  if(o.k==='hi'){if(!X.ppl.has(o.id)&&X.ppl.size>=80)return;const p=X.ppl.get(o.id)||{pick:{}};p.nick=clean(o.nick)||'참가자';p.c=PC[o.c]||PC[0];p.r=+o.r||0;p.t=now;X.ppl.set(o.id,p);
-    if(Array.isArray(o.g)&&!X.g&&X.in&&now-X.at>1200){const[s,b,e]=o.g.map(Number);if(s>0&&b>=0&&b<20&&e>=0&&e<preLen(s)-6000)preStart(s,b,e)}return}
+  if(o.k==='hi'){if(!X.ppl.has(o.id)&&X.ppl.size>=80)return;const p=X.ppl.get(o.id)||{pick:{}};p.nick=clean(o.nick)||'참가자';p.c=PC[o.c]||PC[0];p.r=+o.r||0;p.t=now;if(typeof o.t==='string'){const T=o.t;if(okT.has(T))p.host=okT.get(T);else isHost(T).then(v=>{p.host=v;X.sig=''})}if(!p.host&&/선생|교사|쌤/.test(p.nick))p.nick='참가자';X.ppl.set(o.id,p);
+    if(Array.isArray(o.g)&&!X.g&&X.in){const[s,b,e]=o.g.map(Number);if(s>0&&b>=0&&b<20&&e>=0&&e<preLen(s)-6000)preStart(s,b,e)}return}
   const p=X.ppl.get(o.id);if(!p)return;p.t=now;
+  if(o.k==='rn'&&p.host&&o.to===X.id&&!X.host){S.nick=nickGen();save();const e=$('pn');if(e)e.value=S.nick;X.note='선생님이 별명을 바꾸었다.';X.sig='';return preBeat()}
   if(o.k==='go'&&X.in&&!X.g&&preLead()===o.id&&+o.s>0)return preStart(+o.s,clamp(+o.b||0,0,12),0);
-  if(o.k==='pick'&&X.g&&+o.s===X.g.seed&&Number.isInteger(o.n)&&o.n>=0&&o.n<6)p.pick[o.n]=o.o?1:0}
+  if(o.k==='pick'&&X.g&&+o.s===X.g.seed&&Number.isInteger(o.n)&&o.n>=0&&o.n<3)p.pick[o.n]=o.o?1:0}
 /* 가장 먼저 들어온 사람이 방장. 방장이 나가면 다음 사람이 이어받는다 */
-const preLead=()=>{const a=[...PX.ppl].map(([i,p])=>[p.r,i]);if(PX.in)a.push([PX.r,PX.id]);a.sort((x,y)=>x[0]-y[0]||(x[1]<y[1]?-1:1));return a[0]?.[1]};
-const prePlan=seed=>{const r=rng(seed),a=OX.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return{qs:a.slice(0,6),n:4+Math.floor(r()*3),f:.35+r()*.3}}; // n번째 문제를 푸는 도중 f 지점에서 정전
+const preLead=()=>{const a=[...PX.ppl].map(([i,p])=>[p.host?-1:p.r,i]);if(PX.in)a.push([PX.host?-1:PX.r,PX.id]);a.sort((x,y)=>x[0]-y[0]||(x[1]<y[1]?-1:1));return a[0]?.[1]};
+const prePlan=seed=>{const r=rng(seed),a=EZ.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return{qs:a.slice(0,3),n:2+Math.floor(r()*2),f:.35+r()*.3}}; // n번째 문제를 푸는 도중 f 지점에서 정전
 const preLen=seed=>{const p=prePlan(seed);return T0+(p.n-1)*(TQ+TR)+p.f*TQ};
 function preForm(){const X=PX,e=$('pj');e.hidden=!!X.g;if(X.g)return;
-  if(!X.in){e.innerHTML=`<form><label for="pn">별명<input id="pn" maxlength="8" autocomplete="off" placeholder="8글자까지" value="${esc(S.nick||'')}"></label><label for="pr">반 코드(선택)<input id="pr" maxlength="8" autocomplete="off" placeholder="예: 2-3" value="${esc(X.room)}"></label><button class="go">입장하기</button></form><p>다른 사람에게 보이니 실명과 학번은 쓰지 말자. 반 코드가 같은 사람끼리 만난다.</p><button class="lnk" id="px">선생님용: 미로로 바로 가기</button>`;
-    e.querySelector('form').onsubmit=v=>{v.preventDefault();const n=clean($('pn').value);if(!n)return $('pn').focus();S.nick=n;const rm=clean($('pr').value);S.room=rm;save();sfx.ok();if(rm!==X.room){X.room=rm;preNet()}$('pj').innerHTML='<p>들어가는 중…</p>';
-      const t=performance.now(),w=()=>{if(PX!==X)return;if(performance.now()-t<(X.n?2300:4500))return setTimeout(w,150);X.r=Math.max(0,...[...X.ppl.values()].map(p=>p.r))+1;X.in=true;X.at=performance.now()-(X.n?0:9e3);X.sig='';preBeat();preForm()};w()};
-    $('px').onclick=()=>{S.pre=1;save();preEnd();titleShow()};return}
-  e.innerHTML='<div id="pw2"></div>';X.sig=''}
+  if(!X.in)return;
+  e.innerHTML=(!X.host?`<form><label for="pn">내 별명<input id="pn" maxlength="8" autocomplete="off" value="${esc(S.nick)}"></label><button class="go" style="flex:0 1 110px;align-self:end;min-height:50px;font-size:16px;background:#2890d4">바꾸기</button></form>`:'')+'<div id="pw2"></div>';X.sig='';
+  const f=e.querySelector('form');if(f)f.onsubmit=v=>{v.preventDefault();const n=clean($('pn').value);if(!n)return;S.nick=$('pn').value=n;save();X.note='별명을 바꾸었다. 실명과 학번은 쓰지 말자.';X.sig='';sfx.ok();$('pn').blur();preBeat()}}
+function preJoin(){const X=PX;$('pj').innerHTML='<p>들어가는 중…</p>';const t=performance.now(),w=()=>{if(PX!==X)return;if(performance.now()-t<(X.n?2300:4500))return setTimeout(w,150);X.r=Math.max(0,...[...X.ppl.values()].map(p=>p.r))+1;X.in=true;X.at=performance.now();X.sig='';preBeat();preForm()};w()}
 function preStart(seed,b,el){const X=PX;X.g={seed,b,t0:performance.now()-el,...prePlan(seed),pick:{},bad:0,k:-1,ph:''};X.ppl.forEach(p=>p.pick={});
-  const r=rng(seed^77);X.bots=Array.from({length:b},(_,i)=>({id:'b'+i,nick:'가상 '+(i+1),c:PC[(i*3+1)%7],bot:1,mv:X.g.qs.map(q=>{const a=OX[q][1],o=r()<.8?a:1-a,t=.6+r()*.37;return r()<.33?[[.6+r()*.26,1-o],[Math.max(t,.88),o]]:[[t,o]]})}));preForm();sfx.eye()}
-const prePick=o=>{const X=PX,g=X?.g;if(!g||g.ph!=='q'||paused())return;if(g.pick[g.k]===o)return;g.pick[g.k]=o;sfx.tap();X.net?.send({k:'pick',id:X.id,s:g.seed,n:g.k,o})};
+  const r=rng(seed^77);X.bots=Array.from({length:b},(_,i)=>({id:'b'+i,nick:'가상 '+(i+1),c:PC[(i*3+1)%7],bot:1,mv:X.g.qs.map(q=>{const a=EZ[q][1],o=r()<.8?a:1-a,t=.6+r()*.37;return r()<.33?[[.6+r()*.26,1-o],[Math.max(t,.88),o]]:[[t,o]]})}));preForm();sfx.eye()}
+const prePick=o=>{const X=PX,g=X?.g;if(!g||X.host||g.ph!=='q'||paused())return;if(g.pick[g.k]===o)return;g.pick[g.k]=o;sfx.tap();X.net?.send({k:'pick',id:X.id,s:g.seed,n:g.k,o})};
 document.querySelectorAll('#pf>button').forEach(b=>b.onclick=()=>prePick(+b.dataset.o));
 addEventListener('keydown',e=>{if($('pre').hidden||e.target.tagName==='INPUT')return;if(/^(o|ArrowLeft)$/i.test(e.key))prePick(1);if(/^(x|ArrowRight)$/i.test(e.key))prePick(0)});
 function preTick(){const X=PX,g=X.g,now=performance.now(),[bo,bx]=document.querySelectorAll('#pf>button'),led=$('led'),set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
   let ph='lobby',k=-1,u=0;if(g){const e=now-g.t0;if(e>=preLen(g.seed))return preDark();if(e<T0){ph='count';u=e/T0}else{const t=e-T0;k=Math.floor(t/(TQ+TR));const w=t-k*(TQ+TR);ph=w<TQ?'q':'r';u=w<TQ?w/TQ:(w-TQ)/TR}
-    if(ph!==g.ph||k!==g.k){g.ph=ph;g.k=k;if(ph==='r'){const a=OX[g.qs[k]][1],ok=g.pick[k]===a;g.okNow=ok;if(ok)sfx.ok();else{sfx.no();g.bad++}tone(120,.6,'sawtooth',.08,0,40)}else if(ph==='q')tone(880,.25,'square',.05)}}
-  led.classList.toggle('q',ph==='q'||ph==='r');const Q0=k>=0?OX[g.qs[k]]:null,all=preAll();
+    if(ph!==g.ph||k!==g.k){g.ph=ph;g.k=k;if(ph==='r'){const a=EZ[g.qs[k]][1],ok=g.pick[k]===a;g.okNow=ok;if(X.host||ok)sfx.ok();else{sfx.no();g.bad++}tone(120,.6,'sawtooth',.08,0,40)}else if(ph==='q')tone(880,.25,'square',.05)}}
+  led.classList.toggle('q',ph==='q'||ph==='r');const Q0=k>=0?EZ[g.qs[k]]:null,all=preAll();
   bo.className=ph==='r'?(Q0[1]?'ok':'fall'):'';bx.className=ph==='r'?(Q0[1]?'fall':'ok'):'';bo.disabled=bx.disabled=ph!=='q';
   const real=all.filter(p=>!p.bot).length;
-  if(ph==='lobby'){set('ps',X.n?`연결됨 · 지금 ${real}명 대기 중`:now-X.born<8000?'연결하는 중…':'다른 기기와 연결되지 않음 · 가상 참가자와 한다');set('pq','전기와 자기 OX 생존전');$('pt').style.width='100%';if(X.in)preWait(real)}
+  if(ph==='lobby'){set('ps',X.n?`지금 ${real}명 참가`:now-X.born<8000?'연결하는 중…':'다른 기기와 연결되지 않음 · 가상 참가자와 한다');set('pq','전기와 자기 OX 생존전');$('pt').style.width='100%';if(X.in)preWait(real)}
   else if(ph==='count'){set('ps',`참가자 ${real}명${g.b?` + 가상 ${g.b}명`:''}`);set('pq',`${Math.ceil((1-u)*4)}`);$('pt').style.width=(1-u)*100+'%'}
   else if(ph==='q'){set('ps',`${k+1}번째 문제 · 맞으면 O, 틀리면 X`);set('pq',Q0[0]);$('pt').style.width=(1-u)*100+'%'}
-  else{set('ps',`정답은 ${Q0[1]?'O':'X'} · ${g.okNow?'살아남았다!':g.pick[k]===undefined?'고르지 못했다':'바닥이 꺼졌다! 로프로 올라온다'}`);set('pq',Q0[3]);$('pt').style.width='0'}
+  else{set('ps',`정답은 ${Q0[1]?'O':'X'} · ${X.host?'선생님 화면':g.okNow?'살아남았다!':g.pick[k]===undefined?'고르지 못했다':'바닥이 꺼졌다! 로프로 올라온다'}`);set('pq',Q0[3]);$('pt').style.width='0'}
   preDraw(all,ph,k,u)}
-function preAll(){const X=PX,a=[...X.ppl].map(([id,p])=>({id,...p}));if(X.in)a.push({id:X.id,nick:S.nick,c:'#ffd166',me:1,r:X.r});if(X.g)a.push(...X.bots);return a}
-function preWait(n){const X=PX,e=$('pw2');if(!e)return;const l=preLead(),mine=l===X.id,sig=mine+'/'+n+'/'+(X.ppl.get(l)?.nick||'')+(X.n>0);if(sig===X.sig)return;X.sig=sig;
-  e.innerHTML=mine?`<button class="go" style="width:100%" id="pg">${n>1?`${n}명이 함께 시작하기`:'시작하기'}</button><p>${n>1?'네가 방장이다. 모두 들어오면 시작하자.':X.n?'네가 방장이다. 친구들이 들어오기를 기다리거나 가상 참가자와 바로 시작하자.':'다른 기기와 연결되지 않았다. 가상 참가자와 시작한다.'}</p>`:`<p style="font-size:17px;margin:0"><b>${esc(X.ppl.get(l)?.nick||'')}</b> 방장이 시작하기를 기다리는 중 · ${n}명</p>`;
-  if(mine)$('pg').onclick=()=>{const s=1+R(2e9),b=Math.max(0,8-n);X.net?.send({k:'go',id:X.id,s,b});preStart(s,b,0);preBeat()}}
-function preDraw(all,ph,k,u){const X=PX,box=$('pk'),ids=new Set();all.slice(0,70).forEach(p=>{ids.add(p.id);let e=X.els.get(p.id);if(!e){e=document.createElement('div');e.className='pp new'+(p.me?' me':p.bot?' bot':'');e.sl=X.slot=(X.slot||0)+1;e.innerHTML=kid(p.c,p.bot?'':esc([...p.nick][0]||''))+'<span></span>';box.append(e);X.els.set(p.id,e)}
-    const nm=e.lastChild;if(nm.textContent!==p.nick)nm.textContent=p.nick;
+function preAll(){const X=PX,a=[...X.ppl].filter(([,p])=>!p.host).map(([id,p])=>({id,...p}));if(X.in&&!X.host)a.push({id:X.id,nick:S.nick,c:'#ffd166',me:1,r:X.r});if(X.g)a.push(...X.bots);return a}
+function preWait(n){const X=PX,e=$('pw2');if(!e)return;const l=preLead(),mine=l===X.id,hostOn=X.host||[...X.ppl.values()].some(p=>p.host),wait=X.n>0&&!hostOn&&performance.now()-X.at<40000,sig=[mine,n,X.ppl.get(l)?.nick,X.n>0,hostOn,wait,X.note].join('/');if(sig===X.sig)return;X.sig=sig;
+  const note=X.note?`<p style="font-weight:700">${X.note}</p>`:'',btn=t=>`<button class="go" style="width:100%;margin-top:8px" id="pg">${t}</button>`;
+  if(X.host)e.innerHTML=`${btn(n?`${n}명과 함께 시작하기`:'가상 참가자로 미리 보기')}<p>${X.n?'학생들이 클래스룸 링크를 열면 저절로 나타난다. 다 모이면 시작하자. 별명이 알맞지 않으면 그 학생을 눌러 바꿀 수 있다.':'다른 기기와 연결되지 않았다. 인터넷 연결을 확인하자.'}</p><button class="lnk" id="px">OX를 건너뛰고 미로로</button>`;
+  else if(hostOn||wait)e.innerHTML=note+`<p style="font-size:17px"><b>${hostOn?'선생님이 시작하기를':'선생님을'}</b> 기다리는 중 · ${n}명 참가</p>`;
+  else if(mine)e.innerHTML=note+btn(n>1?`선생님 없이 ${n}명이 시작하기`:'시작하기')+`<p>${!X.n?'다른 기기와 연결되지 않았다. 가상 참가자와 시작한다.':'선생님 화면이 아직 열리지 않았다. 수업 중이라면 선생님을 기다리자.'}</p>`;
+  else e.innerHTML=`<p style="font-size:17px;margin:0"><b>${esc(X.ppl.get(l)?.nick||'')}</b> 방장이 시작하기를 기다리는 중 · ${n}명</p>`;
+  const z=$('px');if(z)z.onclick=()=>{S.pre=1;save();preEnd();titleShow()};
+  const g=$('pg');if(g)g.onclick=()=>{const s=1+R(2e9),b=Math.max(0,8-n);X.net?.send({k:'go',id:X.id,s,b});preStart(s,b,0);preBeat()}}
+function preDraw(all,ph,k,u){const X=PX,box=$('pk'),ids=new Set();all.slice(0,70).forEach(p=>{ids.add(p.id);let e=X.els.get(p.id);if(!e){e=document.createElement('div');e.className='pp new'+(p.me?' me':p.bot?' bot':'');e.sl=X.slot=(X.slot||0)+1;e.innerHTML=kid(p.c,p.bot?'':esc([...p.nick][0]||''))+'<span></span>';if(X.host&&!p.bot){e.style.pointerEvents='auto';e.style.cursor='pointer';e.onclick=()=>modal(`<h2>별명 바꾸기</h2><p>‘${esc(X.ppl.get(p.id)?.nick||'')}’ 학생의 별명을 다른 것으로 바꿀까?</p>`,[['바꾸기',()=>X.net.send({k:'rn',id:X.id,to:p.id})],['그대로 두기',()=>{}]])}box.append(e);X.els.set(p.id,e)}
+    const nm=e.lastChild;if(nm.textContent!==p.nick){nm.textContent=p.nick;const t=e.querySelector('text');if(t&&!p.bot)t.textContent=[...p.nick][0]||''}
     let side=-1;if(k>=0){if(p.me)side=X.g.pick[k]??-1;else if(p.bot){for(const[t,o]of p.mv[k])if(ph==='r'||u>=t)side=o}else side=p.pick[k]??-1}
-    const key=(k>=0&&side>=0?k:'w')+'/'+side;if(e.dataset.k!==key){e.dataset.k=key;const n=e.sl+Math.max(0,k)*5,a=(n*.7549+.2)%1,b=(n*.5698+.35)%1,low=ph==='lobby'?46:78;e.style.left=(side<0?(ph==='lobby'?6+a*88:p.me?50:40+a*20):side?6+a*36:58+a*36)+'%';e.style.top=(p.me&&side<0&&ph!=='lobby'?62:14+b*low)+'%'}
-    e.classList.toggle('dn',ph==='r'&&u>.12&&u<.86&&side!==OX[X.g.qs[k]][1])});
+    const key=(k>=0&&side>=0?k:'w')+'/'+side;if(e.dataset.k!==key){e.dataset.k=key;const n=e.sl+Math.max(0,k)*5,a=(n*.7549+.2)%1,b=(n*.5698+.35)%1,low=ph==='lobby'?46:78;e.style.left=(side<0?(ph==='lobby'?13+a*74:p.me?50:40+a*20):side?10+a*32:59+a*30)+'%';e.style.top=(p.me&&side<0&&ph!=='lobby'?62:14+b*low)+'%'}
+    e.classList.toggle('dn',ph==='r'&&u>.12&&u<.86&&side!==EZ[X.g.qs[k]][1])});
   X.els.forEach((e,i)=>{if(!ids.has(i)){e.remove();X.els.delete(i)}})}
 /* 정전: 불이 두 번 깜빡이다 꺼지고, 어둠 속에 눈만 깜빡인다. 그다음 미로 입구 화면으로 */
 function preDark(){const X=PX,d=$('dark'),H1=$('pf').getBoundingClientRect(),eyes=[...X.els.values()].slice(0,40).map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.33]});
@@ -1112,8 +1125,13 @@ function preDark(){const X=PX,d=$('dark'),H1=$('pf').getBoundingClientRect(),eye
   at2(()=>{d.innerHTML=eyes.map(([x,y],i)=>`<i style="left:${x}px;top:${y}px;animation-delay:${(i%7)*.31}s"></i>`).join('')+'<b>어? 정전이다!</b>'},2500);
   at2(()=>{d.innerHTML='<b>…손전등이 어디 있더라?</b>'},5000);at2(()=>tone(1900,.05,'square',.08),6500);
   at2(()=>{titleShow();$('title').animate?.([{opacity:0},{opacity:1}],{duration:900});d.hidden=true;d.innerHTML='';$('pk').innerHTML=''},6700)}
-const boot=()=>S.pre||S.in?titleShow():preShow();
-build();boot();requestAnimationFrame(tickMaze);
+const boot=()=>TK||!(S.pre||S.in)?preShow():titleShow();
+const first=async()=>{const q=new URLSearchParams(location.search);let t=q.get('t')||'';try{t=t||sessionStorage.getItem('bo-t')||''}catch(e){}
+  if(t&&await isHost(t)){TK=t;try{sessionStorage.setItem('bo-t',t)}catch(e){}}
+  if(q.has('t')){q.delete('t');try{history.replaceState(null,'',location.pathname+(String(q)?'?'+q:''))}catch(e){}} // 화면에 띄워도 비밀값이 보이지 않게
+  boot();let again=true;try{again=!!sessionStorage.getItem('bo-s');sessionStorage.setItem('bo-s','1')}catch(e){}
+  if(!TK&&!again&&(S.pre||S.in))modal('<h2>하던 게임이 남아 있다</h2><p>새로 시작하면 지금 접속한 친구들과 OX 생존전부터 한다. 다른 사람이 쓰던 기기라면 새로 시작하자.</p>',[['새로 시작하기',()=>{const{snd}=S;S={...fresh(),snd};save();build();boot()}],['이어서 하기',()=>{}]])};
+build();first();requestAnimationFrame(tickMaze);
 }
 </script>
 </body>
