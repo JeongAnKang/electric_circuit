@@ -952,12 +952,15 @@ function ox(){
     $('scene').innerHTML=`<div class="ox"><button aria-label="O">O</button><button aria-label="X">X</button>${N.slice(0,alive).map((p,i)=>`<div class="kid" style="left:${44+R(8)}%;top:${10+R(66)}%">${kid(p.c,p.n)}</div>`).join('')}<div class="kid me" style="left:45%;top:60%">${kid('#ffd166',S.num)}</div></div>`;
     const box=$('scene').firstChild,bs=box.querySelectorAll('button'),ks=[...box.querySelectorAll('.kid:not(.me)')],me=box.querySelector('.me');
     const plan=ks.map(()=>Math.random()<.84?q[1]:1-q[1]);const last=k===9;if(last)plan.forEach((_,i)=>plan[i]=1-q[1]);
-    ks.forEach((e,i)=>later(()=>{e.style.left=(plan[i]?2+R(36):54+R(36))+'%';e.style.top=5+R(68)+'%'},400+R(4500)));
-    const goS=o=>{if(end)return;side=o;me.style.left=o?'18%':'70%';sfx.tap();if(T>2.6)T=2.6};
+    /* 가상 참가자는 제한 시간의 60~97% 사이에 제각각 움직인다. 셋 중 하나쯤은 반대쪽으로 갔다가 마음을 바꾼다 */
+    const FROM=.6,TO=.97,evs=ks.map((_,i)=>{const a=rnd(FROM,TO);if(Math.random()>.33)return[{at:a,o:plan[i]}];const b=rnd(FROM,TO-.08);return[{at:b,o:1-plan[i]},{at:rnd(b+.05,TO),o:plan[i]}]});
+    const run1=(e,o)=>{e.style.transitionDuration=rnd(.4,.85).toFixed(2)+'s';e.style.left=(o?2+R(36):54+R(36))+'%';e.style.top=5+R(68)+'%'};
+    const hurry=p=>evs.forEach(v=>{const n=v.map(()=>rnd(p,TO)).sort((a,b)=>a-b);v.forEach((x,i)=>x.at=n[i])}); // 학생이 일찍 고르면 남은 움직임을 남은 시간에 흩어 놓는다
+    const goS=o=>{if(end)return;side=o;me.style.left=o?'18%':'70%';sfx.tap();if(T>2.6){T=2.6;hurry(1-T/15)}};
     bs[0].onclick=()=>goS(1);bs[1].onclick=()=>goS(0);key=e=>{if(/^(o|ArrowLeft)$/i.test(e.key))goS(1);if(/^(x|ArrowRight)$/i.test(e.key))goS(0)};
-    loop(d=>{if(end)return;const b=Math.ceil(T);T-=d;if(Math.ceil(T)<b&&T<5)tone(500,.06,'square',.05);$('pw').style.width=clamp(T/15*100,0,100)+'%';if(T>0)return;
-      end=true;ks.forEach((e,i)=>e.style.left=(plan[i]?2+R(36):54+R(36))+'%');
-     later(()=>{bs[q[1]?1:0].classList.add('fall');bs[q[1]?0:1].classList.add('ok');tone(120,.6,'sawtooth',.1,0,40);ks.forEach((e,i)=>plan[i]!==q[1]&&e.classList.add('dn'));alive=plan.filter(x=>x===q[1]).length;const ok=side===q[1];
+    loop(d=>{if(end)return;const b=Math.ceil(T);T-=d;if(Math.ceil(T)<b&&T<5)tone(500,.06,'square',.05);$('pw').style.width=clamp(T/15*100,0,100)+'%';evs.forEach((v,i)=>{while(v.length&&1-T/15>=v[0].at)run1(ks[i],v.shift().o)});if(T>0)return;
+      end=true;
+     later(()=>{bs[q[1]?1:0].classList.add('fall');bs[q[1]?0:1].classList.add('ok');tone(120,.6,'sawtooth',.1,0,40);ks.forEach((e,i)=>{e.style.transitionDuration='';plan[i]!==q[1]&&e.classList.add('dn')});alive=plan.filter(x=>x===q[1]).length;const ok=side===q[1];
         if(!ok)me.classList.add('dn');const nx=()=>{k++;k<10?rd():escape()};
         if(ok){sfx.ok();more('생존! '+q[3],nx,last?'생존 확인':'다음 문제')}else{stage=()=>rd();if(!hurt(q[2]))more((side===null?'망설이는 사이 바닥이 꺼졌다. ':'바닥이 꺼졌다! ')+'비상 로프로 올라왔다. '+q[3],nx,last?'생존 확인':'다음 문제')}},700)})});
   modal(`<h2>OX 생존전</h2><p>참가자 23명이 남았다. O와 X 중 맞는 쪽으로 달려라. 틀린 쪽은 바닥이 꺼진다. 배터리 5칸으로 10문제를 버텨 보자.</p>`,[['시작',rd],['돌아가기',hub]])}
