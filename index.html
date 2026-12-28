@@ -170,8 +170,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
 .flash{position:fixed;inset:0;background:var(--lit);pointer-events:none;animation:fl .7s forwards;z-index:8}
 @keyframes fl{to{opacity:0}}
 .pass{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}.pass dt{opacity:.85}.pass dd{margin:0;font-weight:700}
-@media(max-width:899px) and (min-height:640px) and (orientation:portrait){#scene{position:sticky;top:0;z-index:2}}
-@media(min-width:900px) and (min-height:560px){#scene{position:sticky;top:12px}}
+@media(max-width:899px) and (min-height:640px) and (orientation:portrait){#left{position:sticky;top:0;z-index:2}}
+@media(min-width:900px) and (min-height:560px){#left{position:sticky;top:12px}}
 /* 회로 조립실 */
 .ray{animation:ray .9s ease-in-out infinite alternate}@keyframes ray{from{opacity:.72}to{opacity:1}}
 #panel .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
@@ -182,7 +182,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
 .flow svg{width:26px;height:26px;flex:none}
 .sum{margin:0;padding:14px 16px 14px 34px;background:#fff;color:#0b1a1f;border-radius:6px;box-shadow:inset 0 0 0 2px #e6d3a6}.sum li+li{margin-top:8px}.sum b{color:#a8321d}
 #af label{font-weight:600}.ans{display:flex;gap:8px;align-items:center;margin-top:4px}.ans input{flex:1;height:52px;border:0;border-radius:8px;box-shadow:inset 0 0 0 3px #2f6270;background:#fff;color:#0b1a1f;font-size:20px;font-weight:700;padding:0 14px}.ans .go{min-height:52px}.ans input:disabled{opacity:1;background:var(--lit)}
-.quiz #scene{position:relative}
+@media(max-width:899px){.quiz #left{position:static}}
+/* 완료한 회로 비교 */
+#done{margin:14px 10px 0;background:#0b1a1f;box-shadow:inset 0 0 0 2px #2f6270;border-radius:8px;padding:10px 12px;color:var(--ink)}
+#done b{display:block;font-size:15px;margin-bottom:6px}
+.mb{display:flex;flex-wrap:wrap;gap:8px}.mb button{background:#1f3f49;font-weight:600;padding:6px 12px;display:flex;align-items:center;gap:8px;box-shadow:inset 0 0 0 2px var(--lit)}
+.mb button svg{width:20px;height:20px;fill:var(--lit);flex:none}.mb [aria-pressed=true]{background:var(--lit);color:#0b1a1f}.mb [aria-pressed=true] svg{fill:#0b1a1f}
+@media(max-width:600px){#done{padding:7px 9px;margin-top:12px}#done b{font-size:14px;margin-bottom:4px}#done .mb{flex-wrap:nowrap;gap:5px}#done .mb button{padding:4px 7px;font-size:14px;gap:4px;flex:1 1 auto;justify-content:center;white-space:nowrap}#done .mb svg{display:none}}
+#veil>.wide{width:min(1040px,100%)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+.cmp section{background:#0b1a1f;border-radius:8px;overflow:hidden;padding-bottom:10px}.cmp h3{font-size:20px;padding:10px 12px 4px;color:var(--lit)}
+.cmp section>svg{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+.cmp p{padding:0 12px;font-size:15px;font-weight:600}.lum{height:12px;margin:6px 12px 0;background:#24454e;border-radius:6px;overflow:hidden}.lum i{display:block;height:100%;background:var(--lit);transition:width .25s}
 /* 유리 다리 */
 .bridge{height:clamp(300px,52vw,440px);perspective:700px;background:linear-gradient(#0b1a1f,#04090b);position:relative;overflow:hidden}
 .lane{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(38deg);display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:0 9% 128px}
@@ -204,7 +215,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
 </style>
 <div id="play" hidden>
   <div class="bar"><button class="alt" id="back">나가기</button><h2 id="qt"></h2><div class="life" id="life" role="img"></div><button class="alt" id="hint">힌트</button></div>
-  <div class="body"><div id="scene"></div><div id="panel"></div></div>
+  <div class="body"><div id="left"><div id="scene"></div><div id="done" hidden></div></div><div id="panel"></div></div>
 </div>
 <div id="veil" hidden role="dialog" aria-modal="true"><div id="dlg"></div></div>
 <div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
@@ -216,7 +227,7 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ───── 저장 ───── */
 const KEY='blackout-maze-v1';
-const fresh=()=>({name:'',num:1+R(99),star:{},code:Array.from({length:6},()=>R(10)),miss:{},sec:0,all:false,snd:true,out:0,last:{},mz:1+R(1e9),dr:{},pos:null,seen:'',in:0});
+const fresh=()=>({name:'',num:1+R(99),star:{},code:Array.from({length:6},()=>R(10)),miss:{},sec:0,all:false,snd:true,out:0,last:{},mz:1+R(1e9),dr:{},pos:null,seen:'',in:0,cir:{}});
 let S=fresh();try{const o=localStorage.getItem(KEY);if(o)S={...S,...JSON.parse(o)};else{const p=JSON.parse(localStorage.getItem('blackout-plant-v1')||'{}');S.name=p.name||'';S.snd=p.snd??true;S.last=p.last||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};save();
 /* ───── 소리 ───── */
@@ -404,7 +415,7 @@ const EMPTY=[
 function doorFx(isKey,f){busy=true;const x=$('dfx');x.className=isKey?'':'no';x.hidden=false;const o=x.innerHTML;x.innerHTML=o;tone(140,.5,'sawtooth',.04,.1,70);tone(210,.35,'sawtooth',.03,.3,120);setTimeout(()=>{x.hidden=true;busy=false;f()},1150)}
 function enterDoor(n){
   if(busy)return;if(n==='exit')return S.out?undefined:exitDoor();
-  const d=D[n],st=S.dr[n];if(st===-1)return toast('이미 확인한 빈 방이다.');if(st>=0)return toast('이 방의 열쇠는 이미 얻었다.');
+  const d=D[n],st=S.dr[n];if(st===-1)return toast('이미 확인한 빈 방이다.');if(st===2&&cirs().length)return compare(cirs().at(-1));if(st>=0)return toast('이 방의 열쇠는 이미 얻었다.');
   const q=Q.findIndex((_,i)=>!S.star[i]);
   if(d.real&&q>=0)return doorFx(true,()=>{door0=n;start(q)});
   doorFx(false,()=>{S.dr[n]=-1;save();base=null;const e=EMPTY[n%EMPTY.length];view('room0');$('room0').innerHTML=`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="rg" cx="600" cy="380" r="430" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#04090b" stop-opacity="0"/><stop offset=".75" stop-color="#04090b" stop-opacity=".8"/><stop offset="1" stop-color="#04090b"/></radialGradient></defs><rect width="1200" height="800" fill="#5c8088"/><path d="M0 0H1200L900 140H300Z" fill="#37585f"/><path d="M0 0L300 140V520L0 760Z" fill="#46686f"/><path d="M1200 0L900 140V520L1200 760Z" fill="#3b5b62"/><path d="M0 760L300 520H900L1200 760V800H0Z" fill="#8a6a4c"/><path d="M450 520L300 800M600 520V800M750 520L900 800M180 616H1020M60 712H1140" stroke="#6b4f36" stroke-width="5"/><path d="M300 440H900" stroke="#46686f" stroke-width="10"/>${e[1]}<rect width="1200" height="800" fill="url(#rg)"/></svg><div><h2>빈 방이다</h2><p>${e[0]}</p><button class="go">미로로 나가기</button></div>`;const b=$('room0').querySelector('button');b.onclick=()=>{sfx.tap();hub()};b.focus()})}
@@ -426,13 +437,13 @@ let run=0,key=null,life=5,err=0,cur=-1,stage=null,tick=0,quit=false;
 function stopClock(){if(tick){S.sec+=Math.min(3600,(performance.now()-tick)/1000);tick=0;save()}}
 addEventListener('keydown',e=>{if(!$('veil').hidden){if(e.key==='Tab'){const b=[...$('dlg').querySelectorAll('button:enabled')];if(b.length){const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}}return}key&&key(e)});
 document.addEventListener('visibilitychange',()=>{if($('play').hidden&&$('maze').hidden||S.out&&$('play').hidden)return;if(document.hidden)stopClock();else tick=performance.now()});
-function modal(html,btns=[]){$('dlg').innerHTML=html+(btns.length?`<div class="row">${btns.map((b,i)=>`<button class="${i?'alt':'go'}">${b[0]}</button>`).join('')}</div>`:'');$('veil').hidden=false;const bs=$('dlg').querySelectorAll('.row:last-child button');btns.forEach((b,i)=>bs[i].onclick=()=>{$('veil').hidden=true;b[1]()});bs[0]?.focus()}
+function modal(html,btns=[]){$('dlg').className='';$('dlg').innerHTML=html+(btns.length?`<div class="row">${btns.map((b,i)=>`<button class="${i?'alt':'go'}">${b[0]}</button>`).join('')}</div>`:'');$('veil').hidden=false;const bs=$('dlg').querySelectorAll('.row:last-child button');btns.forEach((b,i)=>bs[i].onclick=()=>{$('veil').hidden=true;b[1]()});bs[0]?.focus()}
 const paused=()=>!$('veil').hidden;
 function lifeDraw(){$('life').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<life?'on':''}"></i>`).join('');$('life').setAttribute('aria-label',`남은 배터리 ${life}칸`)}
 function hurt(topic=cur){sfx.no();err++;life--;S.miss[topic]=(S.miss[topic]||0)+1;save();lifeDraw();const b=$('scene');b.classList.remove('hurt');void b.offsetWidth;b.classList.add('hurt');
   if(life<=0){run++;const s=stage;modal(`<h2>배터리 방전!</h2><p>괜찮다. 핵심을 읽고 이 단계부터 다시 도전하자.</p>${tips(topic)}`,[['충전하고 재도전',()=>{life=5;lifeDraw();s()}],['미로로',hub]]);return true}return false}
 const tips=i=>Q[i]?`<ul>${Q[i].h.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
-function enter(title){$('play').classList.remove('quiz');$('scene').classList.remove('hurt');view('play');$('qt').textContent=title;life=5;err=0;lifeDraw();if(!tick)tick=performance.now();scrollTo(0,0)}
+function enter(title){$('play').classList.remove('quiz');$('scene').classList.remove('hurt');view('play');$('qt').textContent=title;life=5;err=0;lifeDraw();doneDraw();if(!tick)tick=performance.now();scrollTo(0,0)}
 const go=f=>{$('play').classList.remove('quiz');run++;key=null;stage=()=>go(f);f(run)};
 const later=(f,ms)=>{const r=run;setTimeout(()=>r===run&&f(),ms)};
 const loop=f=>{const r=run;let t=performance.now();const g=n=>{if(r!==run)return;const d=Math.min(.05,(n-t)/1000);t=n;if(!paused())f(d,n/1000);requestAnimationFrame(g)};requestAnimationFrame(g)};
@@ -654,6 +665,39 @@ function solve(P){ // 마디 전압법. 전류 부호: 첫 끝점 → 둘째 끝
 const typ=(P,t)=>Object.keys(P).filter(k=>P[k].t===t);
 const litB=(P,r=solve(P))=>typ(P,'bulb').filter(k=>Math.abs(r.I[k]||0)>.02);
 const wo=(P,k,ch)=>({...P,[k]:{...P[k],...ch}});
+/* 회로판 공용 도구 */
+const EL='<circle r="9" fill="#5fe3ff" stroke="#0b1a1f" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="#0b1a1f" stroke-width="2.5"/>',CU='<path d="M13 0L-8 -11L-3 0L-8 11Z" fill="#ffd166" stroke="#0b1a1f" stroke-width="2"/>';
+const part=(k,p,r)=>{const[a,b]=ends(k),x=(a[1]+b[1])/2*100+50,y=(a[0]+b[0])/2*100+50,vv=k[0]==='v',up=vv?'rotate(-90)':'';let h='';const ln='stroke="#e79a4b" stroke-width="9" stroke-linecap="round"';
+  if(p.t==='wire')h=`<path d="M-50 0H50" ${ln}/>`;
+  if(p.t==='bat')h=`<path d="M-50 0H50" ${ln}/><g transform="scale(${p.d} 1)"><rect x="-33" y="-17" width="60" height="34" rx="4" fill="#f3e3cc"/><rect x="7" y="-17" width="20" height="34" fill="#e0342f"/><rect x="27" y="-8" width="7" height="16" fill="#c7cdd1"/><path d="M-26 0H-14" stroke="#0b1a1f" stroke-width="4"/><path d="M11 0H23M17 -6V6" stroke="#fff" stroke-width="4"/></g>`;
+  if(p.t==='sw')h=`<path d="M-50 0H-26M26 0H50" ${ln}/><path d="M-26 0L${p.on?'26 0':'18 -28'}" stroke="#fff1d8" stroke-width="8" stroke-linecap="round"/><circle cx="-26" r="8" fill="#c7cdd1"/><circle cx="26" r="8" fill="#c7cdd1"/>`;
+  if(p.t==='bulb'){const pw=p.off?0:((r?.I[k]||0)**2*RB)/.9,w=Math.min(1,pw),over=pw>1.5;h=`<path d="M-50 0H-24M24 0H50" ${ln}/>${w>.01?`<circle r="${30+(p.icon?6:12*w)}" fill="#ffd166" opacity="${.12+.18*w}"/>${p.icon?'':rayArt(0,0,w<.2?6:w<.5?8:w<.9?12:16,31,36+18*w+(over?7:0),2.5+2*w)}`:''}<circle r="25" fill="${p.off?'none':w>.01?`color-mix(in srgb,#fff6c4 ${40+w*60}%,#8a5a3a)`:'#7a5648'}" stroke="#fff1d8" stroke-width="4" ${p.off?'stroke-dasharray="7 7"':''}/>${p.off?'':'<path d="M-24 0H-12L-6 -12L2 10L8 -10L13 0H24" fill="none" stroke="#0b1a1f" stroke-width="3.5"/>'}`}
+  if(p.t==='amp'||p.t==='volt'){const val=Math.abs((p.t==='amp'?r?.I[k]:r?.V[k])||0);h=`<path d="M-50 0H50" ${ln}/><circle r="33" fill="#fff1d8" stroke="${p.t==='amp'?'#e0342f':'#3a6ea5'}" stroke-width="5"/><g transform="${up}"><text y="-3" font-size="20" text-anchor="middle" fill="#0b1a1f">${p.t==='amp'?'A':'V'}</text><text y="18" font-size="19" text-anchor="middle" fill="#0b1a1f">${val<.005?'0':val.toFixed(p.t==='amp'?2:1)}</text></g>`}
+  return `<g transform="translate(${x} ${y})${vv?' rotate(90)':''}">${h}</g>`};
+const edgeAt=(s,e)=>{const[x,y]=at(s,e),gx=(x-50)/100,gy=(y-50)/100;let best=null,bd=.36;for(let r=0;r<RO;r++)for(let c=0;c<CO;c++){if(c<CO-1){const d=Math.hypot(Math.max(0,Math.abs(gx-c-.5)-.3),gy-r);if(d<bd)bd=d,best=`h-${r}-${c}`}if(r<RO-1){const d=Math.hypot(gx-c,Math.max(0,Math.abs(gy-r-.5)-.3));if(d<bd)bd=d,best=`v-${r}-${c}`}}return best};
+const flowMove=(c,dots,res,mode,t)=>{dots.forEach((q,i)=>{const I=res.I[q],[a,b]=ends(q),sp=clamp(Math.abs(I)*2.2,.12,2),f=((t*sp*Math.sign(I)*(mode==='e'?-1:1))%.5+.5)%.5;[f,f+.5].forEach((u,j)=>c[i*2+j].setAttribute('transform',`translate(${50+100*(a[1]+(b[1]-a[1])*u)} ${50+100*(a[0]+(b[0]-a[0])*u)}) rotate(${mode==='e'?0:(a[1]===b[1]?90:0)+(I<0?180:0)})`))})};
+/* 완료한 회로를 나란히 놓고 밝기 비교 */
+const CN=['전구 1개','직렬 2개','병렬 2개','전류·전압 측정'],BULB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A7 7 0 0 0 8 14.700V17H16V14.700A7 7 0 0 0 12 2ZM9 19H15V21H9Z"/></svg>'.replaceAll('14.700','14.7');
+const cirs=()=>[0,1,2,3].filter(k=>S.cir[k]);
+function doneDraw(){const c=cur===2?cirs():[],e=$('done');e.hidden=!c.length;e.innerHTML='';if(!c.length)return;
+  e.innerHTML=`<b>완료한 회로: 눌러서 전구의 밝기를 비교해 보자</b><div class="mb">${c.map(k=>`<button data-c="${k}">${BULB}${k+1}. ${CN[k]}</button>`).join('')}</div>`;
+  e.querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.tap();compare(+b.dataset.c)})}
+function compare(k0){
+  const all=cirs(),show=new Set([k0]),o=k0?all.find(k=>k===0):all.filter(k=>k)[0];if(o!==undefined)show.add(o); // 고른 회로와 기준 회로를 함께 연다
+  const C={},live={};all.forEach(k=>{C[k]=JSON.parse(JSON.stringify(S.cir[k]))});
+  modal(`<h2>밝기 비교</h2><p>비교할 회로를 고르자. 회로에서 스위치를 누르면 여닫히고, 전구를 누르면 빠진다.</p><div class="mb" style="margin-top:10px">${all.map(k=>`<button data-k="${k}">${BULB}${k+1}. ${CN[k]}</button>`).join('')}</div><div class="cmp"></div><div class="mb"><button data-a="1">스위치 모두 닫기</button><button data-a="0">스위치 모두 열기</button></div><p id="cm" aria-live="polite" style="min-height:1.6em;margin-top:8px"></p>`,[['회로 조립실로 돌아가기',()=>{}]]);
+  const dlg=$('dlg'),box=dlg.querySelector('.cmp');dlg.className='wide';if(cur!==2||$('play').hidden)dlg.querySelector('.row:last-child button').textContent='닫기';
+  const put=k=>{const P=C[k],res=solve(P),e=box.querySelector(`[data-s="${k}"]`),s=e.querySelector('svg'),bs=typ(P,'bulb'),dots=Object.keys(P).filter(q=>(P[q].t==='wire'||P[q].t==='sw')&&Math.abs(res.I[q]||0)>.005);
+    s.querySelector('.pt').innerHTML=Object.keys(P).sort((a,b)=>(P[a].t==='bulb')-(P[b].t==='bulb')).map(q=>part(q,P[q],res)).join('');s.querySelector('.el').innerHTML=dots.map(()=>`<g transform="translate(-99 0)">${EL}</g>`.repeat(2)).join('');
+    const on=bs.filter(q=>!P[q].off).map(q=>({i:Math.abs(res.I[q]||0),v:Math.abs(res.V[q]||0)})),i=on.length?Math.max(...on.map(x=>x.i)):0,same=on.every(x=>Math.abs(x.i-i)<.005);
+    e.querySelector('p').textContent=i<.005?'전류가 흐르지 않아 전구가 꺼져 있다':same?`${on.length>1?'전구마다 ':'전구에 '}${i.toFixed(2)} A, ${on[0].v.toFixed(1)} V`:on.map((x,n)=>`전구 ${n+1}: ${x.i.toFixed(2)} A, ${x.v.toFixed(1)} V`).join(' / ');
+    e.querySelector('.lum i').style.width=Math.min(100,i*i*RB/.9*100)+'%';live[k]={c:s.querySelector('.el').children,dots,res}};
+  const draw=()=>{dlg.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',show.has(+b.dataset.k)));for(const k in live)delete live[k];
+    box.innerHTML=[...show].sort().map(k=>`<section data-s="${k}"><h3>${k+1}. ${CN[k]}</h3><svg viewBox="0 0 600 400" role="img" aria-label="${CN[k]} 회로">${Array.from({length:RO*CO},(_,i)=>`<circle cx="${i%CO*100+50}" cy="${Math.floor(i/CO)*100+50}" r="5" fill="#2f4c55"/>`).join('')}<g class="pt"></g><g class="el"></g></svg><p></p><div class="lum" role="img" aria-label="전구 밝기 막대"><i></i></div></section>`).join('');
+    [...show].forEach(k=>{put(k);const s=box.querySelector(`[data-s="${k}"] svg`);s.onclick=e=>{const q=edgeAt(s,e),p=C[k][q];if(!p||p.t!=='sw'&&p.t!=='bulb')return;const old=C[k];C[k]={...old,[q]:p.t==='sw'?{...p,on:!p.on}:{...p,off:!p.off}};if(solve(C[k]).short){C[k]=old;sfx.no();$('cm').textContent='합선이 되는 연결이라 되돌렸다.';return}$('cm').textContent='';sfx.tap();put(k)}})};
+  dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;sfx.tap();if(show.has(k)){if(show.size>1)show.delete(k)}else show.add(k);draw()});
+  dlg.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx.tap();show.forEach(k=>{const old=C[k],n={};for(const q in old)n[q]=old[q].t==='sw'?{...old[q],on:b.dataset.a==='1'}:old[q];if(!solve(n).short){C[k]=n;put(k)}})});
+  draw();const tick2=t=>{if($('veil').hidden||!dlg.contains(box))return;for(const k in live)flowMove(live[k].c,live[k].dots,live[k].res,'e',t/1000);requestAnimationFrame(tick2)};requestAnimationFrame(tick2);$('veil').scrollTop=0}
 function q3(){
   const base=['h-1-1','h-1-3','v-1-1','v-2-1','v-1-4','v-2-4','h-3-2'];
   const mk=(w,o)=>{const P={};w.forEach(k=>P[k]={t:'wire'});for(const k in o)P[k]={t:o[k],d:1,on:true};return P};
@@ -668,14 +712,6 @@ function q3(){
     ok:P=>{const r=solve(P),b=litB(P,r);if(b.length!==1)return false;const i=Math.abs(r.I[b[0]]),v=Math.abs(r.V[b[0]]);return typ(P,'amp').some(k=>Math.abs(Math.abs(r.I[k])-i)<.01)&&typ(P,'volt').some(k=>Math.abs(Math.abs(r.V[k])-v)<.05)},w:'측정 성공! 전류계와 전압계에 값이 나타났다. 두 계기를 어떻게 연결했는지 잘 보자.',sol:mk(['h-1-1','h-1-3','v-1-1','v-2-1','v-2-4','h-3-2','v-0-2','v-0-3'],{'h-1-2':'bulb','h-0-2':'volt','v-1-4':'amp','h-3-1':'bat','h-3-3':'sw'})}];
   const NAME={wire:'전선',bat:'전지',sw:'스위치',bulb:'전구',amp:'전류계',volt:'전압계',del:'지우개'};
   let P={},mode='e';
-  const EL='<circle r="9" fill="#5fe3ff" stroke="#0b1a1f" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="#0b1a1f" stroke-width="2.5"/>',CU='<path d="M13 0L-8 -11L-3 0L-8 11Z" fill="#ffd166" stroke="#0b1a1f" stroke-width="2"/>';
-  const part=(k,p,r)=>{const[a,b]=ends(k),x=(a[1]+b[1])/2*100+50,y=(a[0]+b[0])/2*100+50,vv=k[0]==='v',up=vv?'rotate(-90)':'';let h='';const ln='stroke="#e79a4b" stroke-width="9" stroke-linecap="round"';
-    if(p.t==='wire')h=`<path d="M-50 0H50" ${ln}/>`;
-    if(p.t==='bat')h=`<path d="M-50 0H50" ${ln}/><g transform="scale(${p.d} 1)"><rect x="-33" y="-17" width="60" height="34" rx="4" fill="#f3e3cc"/><rect x="7" y="-17" width="20" height="34" fill="#e0342f"/><rect x="27" y="-8" width="7" height="16" fill="#c7cdd1"/><path d="M-26 0H-14" stroke="#0b1a1f" stroke-width="4"/><path d="M11 0H23M17 -6V6" stroke="#fff" stroke-width="4"/></g>`;
-    if(p.t==='sw')h=`<path d="M-50 0H-26M26 0H50" ${ln}/><path d="M-26 0L${p.on?'26 0':'18 -28'}" stroke="#fff1d8" stroke-width="8" stroke-linecap="round"/><circle cx="-26" r="8" fill="#c7cdd1"/><circle cx="26" r="8" fill="#c7cdd1"/>`;
-    if(p.t==='bulb'){const pw=p.off?0:((r?.I[k]||0)**2*RB)/.9,w=Math.min(1,pw),over=pw>1.5;h=`<path d="M-50 0H-24M24 0H50" ${ln}/>${w>.01?`<circle r="${30+(p.icon?6:12*w)}" fill="#ffd166" opacity="${.12+.18*w}"/>${p.icon?'':rayArt(0,0,w<.2?6:w<.5?8:w<.9?12:16,31,36+18*w+(over?7:0),2.5+2*w)}`:''}<circle r="25" fill="${p.off?'none':w>.01?`color-mix(in srgb,#fff6c4 ${40+w*60}%,#8a5a3a)`:'#7a5648'}" stroke="#fff1d8" stroke-width="4" ${p.off?'stroke-dasharray="7 7"':''}/>${p.off?'':'<path d="M-24 0H-12L-6 -12L2 10L8 -10L13 0H24" fill="none" stroke="#0b1a1f" stroke-width="3.5"/>'}`}
-    if(p.t==='amp'||p.t==='volt'){const val=Math.abs((p.t==='amp'?r?.I[k]:r?.V[k])||0);h=`<path d="M-50 0H50" ${ln}/><circle r="33" fill="#fff1d8" stroke="${p.t==='amp'?'#e0342f':'#3a6ea5'}" stroke-width="5"/><g transform="${up}"><text y="-3" font-size="20" text-anchor="middle" fill="#0b1a1f">${p.t==='amp'?'A':'V'}</text><text y="18" font-size="19" text-anchor="middle" fill="#0b1a1f">${val<.005?'0':val.toFixed(p.t==='amp'?2:1)}</text></g>`}
-    return `<g transform="translate(${x} ${y})${vv?' rotate(90)':''}">${h}</g>`};
   const icon=t=>`<svg viewBox="48 14 104 72" aria-hidden="true">${t==='del'?'<g transform="translate(100 50) rotate(-24)"><path d="M-36 -15H8V15H-36A7 7 0 0 1 -43 8V-8A7 7 0 0 1 -36 -15Z" fill="#ff9d92"/><path d="M8 -15H36A7 7 0 0 1 43 -8V8A7 7 0 0 1 36 15H8Z" fill="#3a6ea5"/><path d="M-38 -9H38" stroke="#fff6" stroke-width="5"/></g><path d="M62 82H138" stroke="#a9c6cc" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 9"/>':part('h-0-0',{t,d:1,on:false,icon:true},{I:{'h-0-0':t==='bulb'?.15:0},V:{}})}</svg>`;
   const mis=k=>go(()=>{
     const m=M[k];let tool='wire',ghost=false,res=solve(P),end=false,dots=[];
@@ -687,7 +723,7 @@ function q3(){
       const live=dots.length>0;if(!$('fw'))return;$('fw').querySelectorAll('button').forEach(b=>{b.disabled=!live;b.setAttribute('aria-pressed',live&&b.dataset.m===mode)});
       $('fn').textContent=!live&&end?'스위치가 열려 회로가 끊겼다. 전류가 흐르지 않아 전구가 꺼진다.':!live?'회로가 이어져 전류가 흐르면 두 흐름을 골라 볼 수 있다.':mode==='e'?'전자는 전지의 (−)극에서 나와 도선을 따라 (+)극 쪽으로 이동한다.':'전류는 전지의 (+)극에서 나와 도선을 따라 (−)극 쪽으로 흐른다. 전자의 이동 방향과 반대다.'};
     $('fw').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;mode=b.dataset.m;sfx.tap();draw()};
-    const edge=e=>{const[x,y]=at(s,e),gx=(x-50)/100,gy=(y-50)/100;let best=null,bd=.36;for(let r=0;r<RO;r++)for(let c=0;c<CO;c++){if(c<CO-1){const d=Math.hypot(Math.max(0,Math.abs(gx-c-.5)-.3),gy-r);if(d<bd)bd=d,best=`h-${r}-${c}`}if(r<RO-1){const d=Math.hypot(gx-c,Math.max(0,Math.abs(gy-r-.5)-.3));if(d<bd)bd=d,best=`v-${r}-${c}`}}return best};
+    const edge=e=>edgeAt(s,e);
     let snap=null,last=null,down=false;
     const put=(q,first)=>{if(!q||q===last)return;last=q;const p=P[q];
       if(tool==='del'){if(p){delete P[q];sfx.tap()}}
@@ -695,14 +731,14 @@ function q3(){
       else if(first||tool==='wire'){P[q]={t:tool,d:1,on:false};sfx.tap()}
       draw()};
     const fin=()=>{if(!down)return;down=false;if(solve(P).short){P=snap;draw();sfx.zap();sfx.no();$('scene').classList.remove('hurt');void $('scene').offsetWidth;$('scene').classList.add('hurt');return say('합선! 전구 같은 저항 없이 전지의 두 극이 바로 이어져 너무 센 전류가 흘렀다. 방금 한 일을 되돌렸다.','bad')}
-      if(m.ok(P)&&!end){end=true;ghostOn=null;sfx.ok();$('tl').querySelectorAll('button').forEach(b=>b.disabled=true);$('clr').disabled=true;const nx=()=>{if(k>=1)P={};k<3?mis(k+1):clear()};m.w?wrap(m.w,k,nx):study(k,nx)}};
+      if(m.ok(P)&&!end){end=true;S.cir[k]=JSON.parse(JSON.stringify(P));save();doneDraw();ghostOn=null;sfx.ok();$('tl').querySelectorAll('button').forEach(b=>b.disabled=true);$('clr').disabled=true;const nx=()=>{if(k>=1)P={};k<3?mis(k+1):clear()};m.w?wrap(m.w,k,nx):study(k,nx)}};
     s.onpointerdown=e=>{if(end){const q=edge(e);if(P[q]?.t==='sw'){P[q]={...P[q],on:!P[q].on};tone(P[q].on?700:420,.06,'square',.05);draw()}return} // 미션을 끝낸 뒤에도 스위치는 계속 여닫을 수 있다
       s.setPointerCapture(e.pointerId);down=true;last=null;snap={...P};put(edge(e),true)};s.onpointermove=e=>{if(down&&!end&&(tool==='wire'||tool==='del')){const[x,y]=at(s,e),q=edge(e);if(q&&q!==last){const[a,b]=ends(q),mx=(a[1]+b[1])*50+50,my=(a[0]+b[0])*50+50;if(Math.hypot(x-mx,y-my)<34)put(q,false)}}};s.onpointerup=s.onpointercancel=fin;
     $('tl').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tool=b.dataset.t;sfx.tap();$('tl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
     $('clr').onclick=()=>{P={};draw();sfx.tap()};
     ghostOn=()=>{P={};ghost=true;draw();say('흐린 본보기를 따라 부품을 놓아 보자. 스위치는 마지막에 눌러 닫는다.')};
     draw();
-    loop((d,t)=>{const c=s.querySelector('#el').children;dots.forEach((q,i)=>{const I=res.I[q],[a,b]=ends(q),sp=clamp(Math.abs(I)*2.2,.12,2),f=((t*sp*Math.sign(I)*(mode==='e'?-1:1))%.5+.5)%.5;[f,f+.5].forEach((u,j)=>c[i*2+j].setAttribute('transform',`translate(${50+100*(a[1]+(b[1]-a[1])*u)} ${50+100*(a[0]+(b[0]-a[0])*u)}) rotate(${mode==='e'?0:(a[1]===b[1]?90:0)+(I<0?180:0)})`))})});
+    loop((d,t)=>flowMove(s.querySelector('#el').children,dots,res,mode,t));
   });
   mis(0);
 }
