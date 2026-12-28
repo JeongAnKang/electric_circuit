@@ -215,6 +215,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
   <div class="body"><div id="left"><div id="scene"></div><div id="done" hidden></div></div><div id="panel"></div></div>
 </div>
 <div id="veil" hidden role="dialog" aria-modal="true"><div id="dlg"></div></div>
+<canvas id="fw0" hidden aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10"></canvas>
 <div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
 
 <script>
@@ -414,7 +415,7 @@ const want=()=>{if(held.length){const o=[...held].reverse();return o}if(ptr){con
 function tickMaze(now){requestAnimationFrame(tickMaze);const t=now/1000,d=Math.min(.05,t-last0);last0=t;if($('maze').hidden)return;
   if(S.out&&litT<9&&!escaping)litT=9;if(escaping&&!paused()){const a=litT;litT+=d;const at2=t=>a<t&&litT>=t;
     if(at2(LIT.way))toast(`출발에서 출구까지 가장 짧은 길, ${WAY.length-1}칸`,3400);if(a>=LIT.way&&litT<LIT.walk-.3){const i=x=>Math.floor((WAY.length-1)*clamp((x-LIT.way)/(LIT.walk-LIT.way-.3),0,1));if(i(a)!==i(litT))tone(420+i(litT)*18,.07,'triangle',.06)}
-    if(at2(LIT.gone)){const e=$('esc');e.hidden=false;e.lastChild.textContent=`${S.name||'참가자'}, 어둠에서 빠져나왔다`;sfx.win()}
+    if(at2(LIT.gone)){const e=$('esc');e.hidden=false;e.lastChild.textContent=`${S.name||'참가자'}, 어둠에서 빠져나왔다`;sfx.win();party(LIT.cert-LIT.gone,'esc')}
     if(litT>=LIT.cert){escaping=false;litT=9;$('esc').hidden=true;cert()}}
   if(live()&&!escaping){let left=d*4.6;
     while(left>0){if(P.mv===null){const w=want();if(w[0]!==0)wait=false;let k=w.find(k=>open(P.x+DX[k],P.y+DY[k]));if(w.length&&k===undefined){P.dir=w[0];if(w[0]===0&&doorAt()!==-1&&!wait){held=[];ptr=null;enterDoor(doorAt());break}}
@@ -961,8 +962,39 @@ function ox(){
         if(ok){sfx.ok();more('생존! '+q[3],nx,last?'생존 확인':'다음 문제')}else{stage=()=>rd();if(!hurt(q[2]))more((side===null?'망설이는 사이 바닥이 꺼졌다. ':'바닥이 꺼졌다! ')+'비상 로프로 올라왔다. '+q[3],nx,last?'생존 확인':'다음 문제')}},700)})});
   modal(`<h2>OX 생존전</h2><p>참가자 23명이 남았다. O와 X 중 맞는 쪽으로 달려라. 틀린 쪽은 바닥이 꺼진다. 배터리 5칸으로 10문제를 버텨 보자.</p>`,[['시작',rd],['돌아가기',hub]])}
 function escape(){run++;stopClock();S.ox=1;save();sfx.win();modal('<h2>끝까지 살아남았다!</h2><p>10문제를 모두 버텨 냈다. 탈출 증명서에 생존전 기록이 남는다.</p>',[['미로로 돌아가기',hub]])}
+/* ───── 축포: 폭죽과 색종이 ───── */
+const FC=['#ffd166','#5fe3ff','#ff6a5c','#fff6e0','#7be0a4','#ff9ad5','#b9a2ff'],FW={r:[],p:[],c:[],until:0,next:0,on:false,mode:''};
+let noise;const boom=(v=.16,d=0)=>{if(!S.snd)return;tone(95,.5,'sine',v,d,32);if(!ac)return;try{if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.7,ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;f.type='lowpass';f.frequency.value=900+R(1500);g.gain.value=v;n.connect(f).connect(g).connect(ac.destination);n.start(ac.currentTime+d)}catch(e){}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const BOLT=[[.12,-1],[-.5,.12],[-.05,.12],[-.2,1],[.55,-.2],[.08,-.2],[.12,-1]]; // 번개 모양 폭죽
+function burst(x,y,k){const f=pick(FC),g=pick(FC),t=pick(['ball','ball','ring','willow','bolt','two']),add=(vx,vy,c,l,w=2.6,gr=150,dr=1.5)=>FW.p.push({x,y,vx:vx*k,vy:vy*k,c,l,m:l,w:w*k,gr:gr*k,dr});
+  if(t==='bolt')for(let i=0;i<BOLT.length-1;i++)for(let j=0;j<12;j++){const u=j/12,a=BOLT[i],b=BOLT[i+1];add((a[0]+(b[0]-a[0])*u)*330,(a[1]+(b[1]-a[1])*u)*330,'#ffd166',rnd(1.2,1.6),3.2,70,1.7)}
+  else if(t==='ring')for(let i=0;i<64;i++){const a=i/64*6.283,q=rnd(-.08,.08);add(Math.cos(a+q)*330,Math.sin(a+q)*330*.55,f,rnd(1,1.5),3);if(i%2)add(Math.cos(a)*150,Math.sin(a)*150,g,rnd(.8,1.2))}
+  else if(t==='willow')for(let i=0;i<80;i++){const a=rnd(0,6.283),v=rnd(80,290);add(Math.cos(a)*v,Math.sin(a)*v-40,i%5?'#ffd98a':'#fff6e0',rnd(1.8,2.7),2.4,120,1.9)}
+  else for(let i=0;i<105;i++){const a=rnd(0,6.283),v=Math.sqrt(Math.random())*rnd(290,350);add(Math.cos(a)*v,Math.sin(a)*v,t==='two'&&v>210?g:i%9?f:'#fff',rnd(.9,1.6))}
+  FW.p.push({x,y,vx:0,vy:0,c:'#fff',l:.16,m:.16,w:0,gr:0,dr:0,fl:120*k});boom(rnd(.1,.2))}
+function cannon(side,n,w,h){for(let i=0;i<n;i++){const a=rnd(.95,1.42),v=rnd(.75,1.5)*Math.min(1150,h*1.25);FW.c.push({x:side<0?-8:w+8,y:h*.96,vx:-side*Math.cos(a)*v,vy:-Math.sin(a)*v,r:rnd(0,6),vr:rnd(-9,9),s:rnd(6,13),c:pick(FC),q:rnd(0,6),l:rnd(5,7.5),o:Math.random()<.25})}boom(.14);tone(900,.18,'triangle',.05,0,2200)}
+/* sec초 동안 터뜨린다. mode 'cert'이면 증명서 글자를 가리지 않게 폭죽은 카드 뒤에서 터진다 */
+function party(sec,mode){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cv=$('fw0'),c=cv.getContext('2d'),t0=performance.now();FW.until=t0+sec*1000;FW.mode=mode;FW.next=Math.min(FW.next||0,t0);
+  const W0=innerWidth,H0=innerHeight;cannon(-1,W0<600?55:95,W0,H0);cannon(1,W0<600?55:95,W0,H0);if(mode==='cert')[1300,2900,4800].forEach(t=>setTimeout(()=>{if(!$('veil').hidden&&FW.on){cannon(-1,W0<600?35:60,innerWidth,innerHeight);cannon(1,W0<600?35:60,innerWidth,innerHeight)}},t));
+  if(FW.on)return;FW.on=true;cv.hidden=false;let last=t0;
+  const step=now=>{const d=Math.min(.04,(now-last)/1000),w=innerWidth,h=innerHeight,dp=Math.min(1.5,devicePixelRatio||1),k=clamp(Math.min(w,h)/640,.6,1.35);last=now;
+    if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
+    if(FW.mode==='cert'&&$('veil').hidden)FW.until=0; // 증명서를 닫으면 새로 쏘지 않는다
+    const card=FW.mode==='cert'&&!$('veil').hidden?$('dlg').getBoundingClientRect():null,wide=card&&card.width<w*.75;
+    if(now<FW.until&&now>FW.next&&FW.p.length<2200){FW.next=now+rnd(100,320);const m=wide?(w-card.width)/2:0,x=wide?(Math.random()<.5?rnd(.12,.95)*m:w-rnd(.12,.95)*m):rnd(.1,.9)*w;FW.r.push({x:x+rnd(-40,40)*k,y:h+10,tx:x,ty:rnd(.1,.48)*h,t:0,T:rnd(.55,.85),c:pick(FC)});tone(rnd(500,800),.5,'sine',.025,0,rnd(1700,2400))}
+    c.globalCompositeOperation='lighter';c.lineCap='round';
+    for(let i=FW.r.length;i--;){const r=FW.r[i];r.t+=d/r.T;const e=u=>1-(1-u)*(1-u),P=u=>[r.x+(r.tx-r.x)*u,h+10+(r.ty-h-10)*e(u)],a=P(Math.min(1,r.t)),b=P(Math.max(0,r.t-.13));const g=c.createLinearGradient(...b,...a);g.addColorStop(0,'rgba(255,200,90,0)');g.addColorStop(1,'#fff3c0');c.strokeStyle=g;c.lineWidth=3.4*k;c.beginPath();c.moveTo(...b);c.lineTo(...a);c.stroke();if(r.t>=1){FW.r.splice(i,1);burst(r.tx,r.ty,k)}}
+    for(let i=FW.p.length;i--;){const p=FW.p[i];p.l-=d;if(p.l<=0){FW.p.splice(i,1);continue}const f=Math.exp(-p.dr*d);p.vx*=f;p.vy=p.vy*f+p.gr*d;p.x+=p.vx*d;p.y+=p.vy*d;const a=p.l/p.m;
+      if(p.fl){const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.fl);g.addColorStop(0,`rgba(255,250,225,${a*.8})`);g.addColorStop(1,'rgba(255,250,225,0)');c.fillStyle=g;c.fillRect(p.x-p.fl,p.y-p.fl,2*p.fl,2*p.fl);continue}
+      c.globalAlpha=a<.35&&Math.random()<.35?.15:Math.min(1,a*1.7);c.strokeStyle=p.c;c.lineWidth=p.w*(.45+a*.55);c.beginPath();c.moveTo(p.x-p.vx*.055,p.y-p.vy*.055);c.lineTo(p.x+.1,p.y+.1);c.stroke()}
+    c.globalAlpha=1;c.globalCompositeOperation='source-over';if(wide){c.save();c.beginPath();c.rect(card.left-3,card.top-3,card.width+6,card.height+6);c.clip();c.clearRect(0,0,w,h);c.restore()}
+    for(let i=FW.c.length;i--;){const p=FW.c[i];p.l-=d;p.vx*=Math.exp(-1.5*d);p.vy=Math.min(p.vy*Math.exp(-1.1*d)+620*d,150+p.s*6);p.q+=d*5;p.x+=(p.vx+Math.sin(p.q)*38)*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.l<=0||p.y>h+30){FW.c.splice(i,1);continue}c.save();c.globalAlpha=Math.min(1,p.l);c.translate(p.x,p.y);c.rotate(p.r);c.scale(1,Math.cos(p.q*1.6));c.fillStyle=p.c;if(p.o){c.beginPath();c.arc(0,0,p.s*.45,0,7);c.fill()}else c.fillRect(-p.s/2,-p.s*.3,p.s,p.s*.6);c.restore()}
+    if(now<FW.until||FW.r.length||FW.p.length||FW.c.length)requestAnimationFrame(step);else{FW.on=false;cv.hidden=true}};
+  requestAnimationFrame(step)}
 function cert(){const m=Math.floor(S.sec/60),st=Object.values(S.star).reduce((a,b)=>a+b,0),d=new Date(),w=Object.entries(S.miss).filter(([k,v])=>+k<6&&v).sort((a,b)=>b[1]-a[1]).slice(0,2);
-  modal(`<div style="float:right;width:84px">${kid('#ffd166',S.num)}</div><h2>탈출 증명서</h2><p>미로에 불이 모두 켜졌다. ${esc(S.name||'이름 없는 참가자')}, 블랙아웃에서 탈출했다!</p><dl class="pass"><dt>참가 번호</dt><dd>${S.num}번</dd><dt>날짜</dt><dd>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</dd><dt>걸린 시간</dt><dd>${m}분 ${Math.floor(S.sec%60)}초</dd><dt>모은 번개</dt><dd>${st} / 18개</dd>${S.ox?'<dt>OX 생존전</dt><dd>생존</dd>':''}</dl>${w.length?`<p><b>한 번 더 볼 내용</b></p><ul>${w.map(([k,v])=>`<li>${Q[k].s} (실수 ${v}번): ${Q[k].h[0]}</li>`).join('')}</ul>`:'<p><b>실수 없이 탈출했다. 완벽하다!</b></p>'}<p style="font-size:14px">이 화면을 캡처해서 제출할 수 있다.</p>`,[['환해진 미로 보기',hub],['보너스: OX 생존전',ox]])}
+  modal(`<div style="float:right;width:84px">${kid('#ffd166',S.num)}</div><h2>탈출 증명서</h2><p>미로에 불이 모두 켜졌다. ${esc(S.name||'이름 없는 참가자')}, 블랙아웃에서 탈출했다!</p><dl class="pass"><dt>참가 번호</dt><dd>${S.num}번</dd><dt>날짜</dt><dd>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</dd><dt>걸린 시간</dt><dd>${m}분 ${Math.floor(S.sec%60)}초</dd><dt>모은 번개</dt><dd>${st} / 18개</dd>${S.ox?'<dt>OX 생존전</dt><dd>생존</dd>':''}</dl>${w.length?`<p><b>한 번 더 볼 내용</b></p><ul>${w.map(([k,v])=>`<li>${Q[k].s} (실수 ${v}번): ${Q[k].h[0]}</li>`).join('')}</ul>`:'<p><b>실수 없이 탈출했다. 완벽하다!</b></p>'}<p style="font-size:14px">이 화면을 캡처해서 제출할 수 있다.</p>`,[['환해진 미로 보기',hub],['보너스: OX 생존전',ox]]);party(10,'cert')}
 
 build();titleShow();requestAnimationFrame(tickMaze);
 }
