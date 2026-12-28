@@ -973,11 +973,11 @@ function burst(x,y,k){const f=pick(FC),g=pick(FC),t=pick(['ball','ball','ring','
   else if(t==='willow')for(let i=0;i<80;i++){const a=rnd(0,6.283),v=rnd(80,290);add(Math.cos(a)*v,Math.sin(a)*v-40,i%5?'#ffd98a':'#fff6e0',rnd(1.8,2.7),2.4,120,1.9)}
   else for(let i=0;i<105;i++){const a=rnd(0,6.283),v=Math.sqrt(Math.random())*rnd(290,350);add(Math.cos(a)*v,Math.sin(a)*v,t==='two'&&v>210?g:i%9?f:'#fff',rnd(.9,1.6))}
   FW.p.push({x,y,vx:0,vy:0,c:'#fff',l:.16,m:.16,w:0,gr:0,dr:0,fl:120*k});boom(rnd(.1,.2))}
-function cannon(side,n,w,h){for(let i=0;i<n;i++){const a=rnd(.95,1.42),v=rnd(.75,1.5)*Math.min(1150,h*1.25);FW.c.push({x:side<0?-8:w+8,y:h*.96,vx:-side*Math.cos(a)*v,vy:-Math.sin(a)*v,r:rnd(0,6),vr:rnd(-9,9),s:rnd(6,13),c:pick(FC),q:rnd(0,6),l:rnd(5,7.5),o:Math.random()<.25})}boom(.14);tone(900,.18,'triangle',.05,0,2200)}
+function cannon(side,n,w,h){for(let i=0;i<n;i++){const a=rnd(.95,1.42),v=rnd(.75,1.5)*Math.min(1150,h*1.25);FW.c.push({x:side<0?-8:w+8,y:h*.96,vx:-side*Math.cos(a)*v,vy:-Math.sin(a)*v,r:rnd(0,6),vr:rnd(-9,9),s:rnd(6,13),c:pick(FC),q:rnd(0,6),l:rnd(3,4.4),o:Math.random()<.25})}boom(.14);tone(900,.18,'triangle',.05,0,2200)}
 /* sec초 동안 터뜨린다. mode 'cert'이면 증명서 글자를 가리지 않게 폭죽은 카드 뒤에서 터진다 */
 function party(sec,mode){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cv=$('fw0'),c=cv.getContext('2d'),t0=performance.now();FW.until=t0+sec*1000;FW.mode=mode;FW.next=Math.min(FW.next||0,t0);
-  const W0=innerWidth,H0=innerHeight;cannon(-1,W0<600?55:95,W0,H0);cannon(1,W0<600?55:95,W0,H0);if(mode==='cert')[1300,2900,4800].forEach(t=>setTimeout(()=>{if(!$('veil').hidden&&FW.on){cannon(-1,W0<600?35:60,innerWidth,innerHeight);cannon(1,W0<600?35:60,innerWidth,innerHeight)}},t));
+  const W0=innerWidth,H0=innerHeight;cannon(-1,W0<600?55:95,W0,H0);cannon(1,W0<600?55:95,W0,H0);if(mode==='cert')[1000,2100,3300].forEach(t=>setTimeout(()=>{if(!$('veil').hidden&&FW.on){cannon(-1,W0<600?35:60,innerWidth,innerHeight);cannon(1,W0<600?35:60,innerWidth,innerHeight)}},t));
   if(FW.on)return;FW.on=true;cv.hidden=false;let last=t0;
   const step=now=>{const d=Math.min(.04,(now-last)/1000),w=innerWidth,h=innerHeight,dp=Math.min(1.5,devicePixelRatio||1),k=clamp(Math.min(w,h)/640,.6,1.35);last=now;
     if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
@@ -994,7 +994,7 @@ function party(sec,mode){
     if(now<FW.until||FW.r.length||FW.p.length||FW.c.length)requestAnimationFrame(step);else{FW.on=false;cv.hidden=true}};
   requestAnimationFrame(step)}
 function cert(){const m=Math.floor(S.sec/60),st=Object.values(S.star).reduce((a,b)=>a+b,0),d=new Date(),w=Object.entries(S.miss).filter(([k,v])=>+k<6&&v).sort((a,b)=>b[1]-a[1]).slice(0,2);
-  modal(`<div style="float:right;width:84px">${kid('#ffd166',S.num)}</div><h2>탈출 증명서</h2><p>미로에 불이 모두 켜졌다. ${esc(S.name||'이름 없는 참가자')}, 블랙아웃에서 탈출했다!</p><dl class="pass"><dt>참가 번호</dt><dd>${S.num}번</dd><dt>날짜</dt><dd>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</dd><dt>걸린 시간</dt><dd>${m}분 ${Math.floor(S.sec%60)}초</dd><dt>모은 번개</dt><dd>${st} / 18개</dd>${S.ox?'<dt>OX 생존전</dt><dd>생존</dd>':''}</dl>${w.length?`<p><b>한 번 더 볼 내용</b></p><ul>${w.map(([k,v])=>`<li>${Q[k].s} (실수 ${v}번): ${Q[k].h[0]}</li>`).join('')}</ul>`:'<p><b>실수 없이 탈출했다. 완벽하다!</b></p>'}<p style="font-size:14px">이 화면을 캡처해서 제출할 수 있다.</p>`,[['환해진 미로 보기',hub],['보너스: OX 생존전',ox]]);party(10,'cert')}
+  modal(`<div style="float:right;width:84px">${kid('#ffd166',S.num)}</div><h2>탈출 증명서</h2><p>미로에 불이 모두 켜졌다. ${esc(S.name||'이름 없는 참가자')}, 블랙아웃에서 탈출했다!</p><dl class="pass"><dt>참가 번호</dt><dd>${S.num}번</dd><dt>날짜</dt><dd>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</dd><dt>걸린 시간</dt><dd>${m}분 ${Math.floor(S.sec%60)}초</dd><dt>모은 번개</dt><dd>${st} / 18개</dd>${S.ox?'<dt>OX 생존전</dt><dd>생존</dd>':''}</dl>${w.length?`<p><b>한 번 더 볼 내용</b></p><ul>${w.map(([k,v])=>`<li>${Q[k].s} (실수 ${v}번): ${Q[k].h[0]}</li>`).join('')}</ul>`:'<p><b>실수 없이 탈출했다. 완벽하다!</b></p>'}<p style="font-size:14px">이 화면을 캡처해서 제출할 수 있다.</p>`,[['환해진 미로 보기',hub],['보너스: OX 생존전',ox]]);party(5,'cert')}
 
 build();titleShow();requestAnimationFrame(tickMaze);
 }
