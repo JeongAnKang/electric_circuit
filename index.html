@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>블랙아웃</title>
-<meta name="claude:search" content="불 꺼진 미로를 손전등으로 비추며 문을 찾는 한국어 방탈출 게임. 문 뒤에는 빈 방이나 전기와 자기 실험실이 있고, 실험과 문제를 풀면 번호가 적힌 열쇠를 얻는다. 열쇠 6개의 번호를 출구 번호판에 누르면 문이 열리고 미로가 환해진다. 벽돌 미로를 위에서 내려다보는 화면. 중학교 과학 전기와 자기 복습, 미로 찾기, maze escape room game.">
+<meta name="claude:search" content="여러 기기에서 별명을 입력하고 함께 하는 전기와 자기 OX 생존전으로 시작해, 도중에 정전이 되면 불 꺼진 미로를 손전등으로 비추며 문을 찾는 한국어 방탈출 게임. 문 뒤에는 빈 방이나 전기와 자기 실험실이 있고, 문제를 풀면 번호가 적힌 열쇠를 얻는다. 열쇠 6개의 번호를 출구에 누르면 미로가 환해진다. 중학교 과학 복습, 미로 찾기, OX 퀴즈, maze escape room game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 /* 색: 불 꺼진 복도의 청록빛 어둠(바탕), 벽돌색과 손전등의 노란빛(보조), 전기 불꽃의 하늘색(조작) */
@@ -73,7 +73,41 @@ svg text{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;font-weight:7
 #dfx svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 50%;animation:open 1s .15s both cubic-bezier(.5,0,.3,1)}
 @keyframes open{to{transform:rotateY(-104deg)}}
 </style>
-<div id="title">
+<style>
+#pre{position:fixed;inset:0;display:flex;flex-direction:column;background:#ffe3a1;color:#17323b;overflow:hidden}
+#pre .wall{flex:none;position:relative;padding:max(12px,env(safe-area-inset-top,0px)) 14px 16px;background:linear-gradient(#fff6d8,#ffe3a1)}
+#pre .wall>svg{position:absolute;inset:0;width:100%;height:100%}
+.led{position:relative;max-width:880px;margin:auto;background:#12303a;color:#fff6e0;border-radius:12px;box-shadow:0 0 0 6px #fff,0 0 0 9px #c98a1c,0 10px 0 6px #0002;padding:14px 20px;text-align:center}
+.led small{font-size:15px;font-weight:700;color:#ffd166;display:block}
+.led b{display:block;font:400 clamp(24px,4.4vw,42px)/1.15 var(--head);margin:4px 0 8px;min-height:1.15em}
+.led.q b{font-size:clamp(20px,3.2vw,32px);min-height:2.3em;display:grid;place-items:center}
+#pf{flex:1;position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);border-top:10px solid #c98a1c;min-height:0}
+#pf>button{border-radius:0;font:400 clamp(120px,30vw,300px)/1 var(--head);color:#ffffff59;background:conic-gradient(#2f9be0 25%,#2890d4 0 50%,#2f9be0 0 75%,#2890d4 0) 0 0/88px 88px}
+#pf>button+button{background:conic-gradient(#f2604f 25%,#e85443 0 50%,#f2604f 0 75%,#e85443 0) 0 0/88px 88px}
+#pk{position:absolute;inset:0;pointer-events:none}#pf>button.ok{box-shadow:inset 0 0 0 10px #ffd166}#pf>button.fall{background:#0a0506;color:#fff2;transition:background .25s}
+#pf>button:disabled{opacity:1;cursor:default}
+.pp{position:absolute;width:clamp(36px,6.4vw,66px);transform:translate(-50%,-60%);pointer-events:none;transition:left .7s,top .7s,transform .8s,opacity .8s}
+.pp span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;background:#fff;color:#17323b;border-radius:4px;padding:0 5px;line-height:1.45}
+.pp.me{z-index:3;width:clamp(48px,8.4vw,88px)}.pp.me span{background:#ffd166;font-size:15px}.pp.bot span{background:#ffffff8c;font-weight:400}
+.pp.dn{transform:translate(-50%,120%) scale(.2) rotate(120deg);opacity:0}.pp.new{animation:pop .4s}@keyframes pop{from{transform:translate(-50%,-160%) scale(.4);opacity:0}}
+#pj{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(600px,calc(100% - 24px));background:#fff6e0;border-radius:12px;box-shadow:0 8px 0 #0003;padding:14px 16px;z-index:5;text-align:center}
+#pj form{display:flex;flex-wrap:wrap;gap:8px}#pj label{flex:2 1 170px;font-size:14px;font-weight:700;text-align:left}#pj label+label{flex:1 1 110px}
+#pj input{display:block;width:100%;height:50px;border:0;border-radius:8px;box-shadow:inset 0 0 0 2px #c98a1c;background:#fff;color:#17323b;font-size:17px;font-weight:600;padding:0 12px}
+#pj .go{flex:1 1 100%;min-height:52px;font-size:19px;background:#e85443;color:#fff}#pj p{font-size:14px;margin-top:8px}
+#pj .lnk{background:none;color:#17323b;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+#dark{position:absolute;inset:0;background:#000;z-index:8}
+#dark i{position:absolute;width:26px;height:11px;margin:-6px 0 0 -13px;background:radial-gradient(circle at 5px 5px,#fff 4.5px,#0000 5px),radial-gradient(circle at 21px 5px,#fff 4.5px,#0000 5px);animation:blink 2.2s infinite}
+@keyframes blink{0%,86%,100%{transform:none}93%{transform:scaleY(.08)}}
+#dark b{position:absolute;left:0;right:0;top:20%;text-align:center;color:#fff6e0;font:400 clamp(26px,5vw,44px) var(--head)}
+@media(max-height:560px){.led{padding:8px 16px}.led b,.led.q b{min-height:0;font-size:22px;margin:2px 0 4px}}
+</style>
+<div id="pre" hidden>
+ <div class="wall"><svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 14Q300 74 600 20T1200 14" fill="none" stroke="#c98a1c" stroke-width="4"/><g id="flags"></g></svg>
+  <div class="led" id="led"><small id="ps"></small><b id="pq" aria-live="polite"></b><div class="tm"><i id="pt"></i></div></div></div>
+ <div id="pf"><button data-o="1" aria-label="O 쪽으로">O</button><button data-o="0" aria-label="X 쪽으로">X</button><div id="pk"></div></div>
+ <div id="pj"></div><div id="dark" hidden></div>
+</div>
+<div id="title" hidden>
 <svg id="art" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
  <defs>
   <pattern id="bk" width="92" height="56" patternUnits="userSpaceOnUse"><rect width="92" height="56" fill="#7a3a2a"/><rect x="2" y="2" width="88" height="24" rx="2" fill="#b9614a"/><rect x="2" y="2" width="88" height="7" rx="2" fill="#cf7a5f"/><path d="M0 30H42V54H0ZM48 30H92V54H48Z" fill="#a9543f"/><path d="M0 30H42V36H0ZM48 30H92V36H48Z" fill="#c06a52"/></pattern>
@@ -115,7 +149,7 @@ svg text{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;font-weight:7
 </svg>
 <div><h1>블랙아웃</h1><p>전기가 끊긴 미로에 갇혔다. 문 뒤에 숨은 열쇠 6개를 찾아 출구를 열어라.</p></div>
 <div><div class="gate"><input id="nm" maxlength="12" autocomplete="off" placeholder="학번 이름" aria-label="참가자 이름"><button class="go" id="enter"></button></div>
-<div class="foot"><button id="snd"></button><button id="fs">전체 화면</button><button id="jump">선생님용: 방 바로 가기</button><button id="new">처음부터 다시</button></div></div>
+<div class="foot"><button id="snd"></button><button id="fs">전체 화면</button><button id="again">OX 생존전 함께 하기</button><button id="jump">선생님용: 방 바로 가기</button><button id="new">처음부터 다시</button></div></div>
 </div>
 <div id="maze" hidden>
  <canvas id="cv" aria-label="어두운 미로. 방향키로 이동하고 스페이스로 문을 연다"></canvas>
@@ -225,7 +259,7 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ───── 저장 ───── */
 const KEY='blackout-maze-v1';
-const fresh=()=>({name:'',num:1+R(99),star:{},code:Array.from({length:6},()=>R(10)),miss:{},sec:0,all:false,snd:true,out:0,last:{},mz:1+R(1e9),dr:{},pos:null,seen:'',in:0,cir:{}});
+const fresh=()=>({name:'',num:1+R(99),star:{},code:Array.from({length:6},()=>R(10)),miss:{},sec:0,all:false,snd:true,out:0,last:{},mz:1+R(1e9),dr:{},pos:null,seen:'',in:0,cir:{},pre:0,nick:'',room:''});
 let S=fresh();try{const o=localStorage.getItem(KEY);if(o)S={...S,...JSON.parse(o)};else{const p=JSON.parse(localStorage.getItem('blackout-plant-v1')||'{}');S.name=p.name||'';S.snd=p.snd??true;S.last=p.last||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};save();
 /* ───── 소리 ───── */
@@ -255,7 +289,7 @@ const Q=[
 const done=()=>Object.keys(S.star).filter(k=>+k<6).length;
 /* ───── 열쇠와 화면 전환 ───── */
 const keyArt=(n,on=true)=>`<svg viewBox="0 0 60 78" aria-hidden="true"><g ${on?'':'opacity=".28"'}><circle cx="30" cy="24" r="22" fill="${on?'#ffd166':'#5b8a96'}"/><circle cx="30" cy="24" r="22" fill="none" stroke="#0b1a1f" stroke-width="2"/><path d="M25 45H35V74H25ZM35 56H45V63H35ZM35 67H42V74H35Z" fill="${on?'#e0a42e':'#5b8a96'}"/>${on?`<circle cx="30" cy="24" r="16" fill="#fff6e0"/><text x="30" y="32" font-size="23" text-anchor="middle" fill="#0b1a1f">${n}</text>`:'<circle cx="30" cy="24" r="10" fill="#0b1a1f"/>'}</g></svg>`;
-const view=v=>{['title','maze','room0','play'].forEach(i=>$(i).hidden=i!==v);if(v!=='play')key=null};
+const view=v=>{['pre','title','maze','room0','play'].forEach(i=>$(i).hidden=i!==v);if(v!=='play')key=null};
 let door0=-1; // 지금 들어와 있는 문
 const fitArt=()=>$('art').setAttribute('preserveAspectRatio','xMidYMid '+(innerWidth>innerHeight?'meet':'slice'));fitArt();addEventListener('resize',fitArt);
 function titleShow(){run++;stopClock();view('title');$('title').classList.remove('enter');$('nm').value=S.name;$('enter').textContent=S.in?'이어서 하기':'미로로 들어가기';$('snd').textContent=S.snd?'소리 끄기':'소리 켜기'}
@@ -263,8 +297,8 @@ $('nm').oninput=e=>{S.name=e.target.value;save()};
 $('enter').onclick=()=>{sfx.tap();$('title').classList.add('enter');[0,.3,.6,.9].forEach(t=>tone(90,.09,'triangle',.12,t));setTimeout(()=>{S.in=1;save();hub()},1250)};
 $('snd').onclick=()=>{S.snd=!S.snd;save();titleShow()};
 const full=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
-$('fs').onclick=full;
-const renew=()=>modal('<h2>처음부터 다시 할까?</h2><p>모은 열쇠가 사라지고, 미로와 문의 위치도 새로 바뀐다.</p>',[['새 미로 시작',()=>{const{snd,last}=S;S={...fresh(),snd,last};save();escaping=false;build();titleShow()}],['취소',()=>{}]]);
+$('fs').onclick=full;$('again').onclick=()=>preShow();
+const renew=()=>modal('<h2>처음부터 다시 할까?</h2><p>모은 열쇠가 사라지고 미로와 문의 위치도 새로 바뀐다. 첫 화면의 OX 생존전부터 시작한다.</p>',[['새 미로 시작',()=>{const{snd,last,nick,room}=S;S={...fresh(),snd,last,nick,room};save();escaping=false;build();boot()}],['취소',()=>{}]]);
 $('new').onclick=renew;
 const jump=()=>{modal(`<h2>방 바로 가기</h2><p>수업에서 필요한 방만 골라 연다. 푼 방의 열쇠도 얻는다.</p><div class="opt" style="margin-top:12px">${Q.map((q,i)=>`<button data-j="${i}">${i+1}. ${q.t} <span style="font-weight:400">(${q.s})${S.star[i]?' · 열쇠 얻음':''}</span></button>`).join('')}</div>`,[['닫기',()=>{}]]);$('dlg').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{$('veil').hidden=true;door0=-1;S.in=1;start(+b.dataset.j)})};
 $('jump').onclick=jump;
@@ -999,7 +1033,87 @@ function party(sec,mode){
 function cert(){const m=Math.floor(S.sec/60),st=Object.values(S.star).reduce((a,b)=>a+b,0),d=new Date(),w=Object.entries(S.miss).filter(([k,v])=>+k<6&&v).sort((a,b)=>b[1]-a[1]).slice(0,2);
   modal(`<div style="float:right;width:84px">${kid('#ffd166',S.num)}</div><h2>탈출 증명서</h2><p>미로에 불이 모두 켜졌다. ${esc(S.name||'이름 없는 참가자')}, 블랙아웃에서 탈출했다!</p><dl class="pass"><dt>참가 번호</dt><dd>${S.num}번</dd><dt>날짜</dt><dd>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</dd><dt>걸린 시간</dt><dd>${m}분 ${Math.floor(S.sec%60)}초</dd><dt>모은 번개</dt><dd>${st} / 18개</dd>${S.ox?'<dt>OX 생존전</dt><dd>생존</dd>':''}</dl>${w.length?`<p><b>한 번 더 볼 내용</b></p><ul>${w.map(([k,v])=>`<li>${Q[k].s} (실수 ${v}번): ${Q[k].h[0]}</li>`).join('')}</ul>`:'<p><b>실수 없이 탈출했다. 완벽하다!</b></p>'}<p style="font-size:14px">이 화면을 캡처해서 제출할 수 있다.</p>`,[['환해진 미로 보기',hub],['보너스: OX 생존전',ox]]);party(5,'cert')}
 
-build();titleShow();requestAnimationFrame(tickMaze);
+/* ═════ 첫 화면: 각자의 기기로 함께 하는 OX 생존전 → 정전 ═════
+   서버 없이 공개 MQTT 중계 서버 세 곳에 동시에 연결해 별명과 고른 쪽(O/X)만 주고받는다.
+   문제 순서와 정전 시각은 시작 신호의 씨앗(seed)으로 정해져 모든 기기에서 같다. 연결이 안 되면 가상 참가자와 한다. */
+const RELAY=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const TE=new TextEncoder(),TD=new TextDecoder();
+function relay(topic,onMsg,onState){
+  let dead=false,cnt=0;const up=new Set(),seenId=new Set(),socks=[],str=t=>{const b=TE.encode(t);return[b.length>>8,b.length&255,...b]},pkt=(h,b)=>{const l=[];let n=b.length;do{let d=n%128;n=n>>7;if(n)d|=128;l.push(d)}while(n);return new Uint8Array([h,...l,...b])};
+  const link=(url,i,tries=0)=>{if(dead)return;let ws,buf=[],ping;try{ws=new WebSocket(url,'mqtt')}catch(e){return}ws.binaryType='arraybuffer';socks[i]=ws;
+    ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,2,0,50,...str('bo'+Math.random().toString(36).slice(2,12))]));
+    ws.onmessage=e=>{buf.push(...new Uint8Array(e.data));for(;;){if(buf.length<2)return;let n=0,m=1,p=1,b;do{if(p>=buf.length)return;b=buf[p++];n+=(b&127)*m;m*=128}while(b&128);if(n>4096){ws.close();return}if(buf.length<p+n)return;const h=buf[0]>>4,d=buf.slice(p,p+n);buf=buf.slice(p+n);
+      if(h===2&&d[1]===0){ws.send(pkt(0x82,[0,1,...str(topic),0]));ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([0xC0,0])),25000)}
+      else if(h===9){up.add(i);onState(up.size)}
+      else if(h===3){const t=(d[0]<<8)+d[1];let o;try{o=JSON.parse(TD.decode(new Uint8Array(d.slice(2+t))))}catch(x){continue}if(!o||typeof o!=='object'||typeof o.m!=='string'||seenId.has(o.m))continue;seenId.add(o.m);if(seenId.size>4000)seenId.clear();onMsg(o)}}};
+    ws.onclose=()=>{clearInterval(ping);if(up.delete(i))onState(up.size);if(!dead&&tries<4)setTimeout(()=>link(url,i,tries+1),1500*(tries+1))}};
+  RELAY.forEach((u,i)=>link(u,i));
+  return{send(o){const m=JSON.stringify({...o,m:(o.id||'')+'.'+(cnt++)+'.'+R(1e6)});seenId.add(JSON.parse(m).m);const b=pkt(0x30,[...str(topic),...TE.encode(m)]);up.forEach(i=>socks[i].readyState===1&&socks[i].send(b))},close(){dead=true;socks.forEach(w=>{try{w.close()}catch(e){}})}}}
+const PC=['#e6a23c','#7fb069','#c98bb9','#e0785a','#8fa6d9','#5bb8b0','#d9688a'],T0=4000,TQ=12000,TR=4000; // 시작 카운트다운, 문제, 결과(ms)
+const clean=t=>String(t??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g,'').trim().slice(0,8);
+let PX=null; // 첫 화면 상태
+function preShow(){
+  if(PX)preEnd();run++;stopClock();view('pre');$('dark').hidden=true;$('dark').innerHTML='';
+  const q=new URLSearchParams(location.search).get('room');PX={id:'p'+Math.random().toString(36).slice(2,10),c:pick(PC),in:false,ppl:new Map(),n:0,g:null,net:null,room:clean(q??S.room??''),born:performance.now(),els:new Map(),sig:''};
+  $('flags').innerHTML=Array.from({length:21},(_,i)=>{const x=20+i*58,u=x/1200,y=14+Math.sin(u*Math.PI*2)*22+8;return `<path d="M${x-17} ${y}H${x+17}L${x} ${y+36}Z" fill="${['#e85443','#2890d4','#7fb069','#c98a1c'][i%4]}"/>`}).join('');
+  preNet();preForm();const X=PX;let hb=0;const f=now=>{if(PX!==X)return;requestAnimationFrame(f);if(now-hb>2000){hb=now;preBeat()}preTick()};requestAnimationFrame(f);
+}
+function preEnd(){const X=PX;if(!X)return;if(X.in)X.net?.send({k:'bye',id:X.id});PX=null;setTimeout(()=>X.net?.close(),300)}
+function preNet(){const X=PX;X.net?.close();X.ppl.clear();X.n=0;X.net=relay('JeongAnKang/electric_circuit/ox/v1/'+encodeURIComponent(X.room||'all'),o=>PX===X&&preMsg(o),n=>{if(PX===X){X.n=n;preBeat()}})}
+function preBeat(){const X=PX;if(!X)return;const now=performance.now();X.ppl.forEach((p,i)=>{if(now-p.t>9000)X.ppl.delete(i)});if(X.in&&X.n)X.net.send({k:'hi',id:X.id,nick:S.nick,c:PC.indexOf(X.c),r:X.r,...(X.g?{g:[X.g.seed,X.g.b,Math.round(now-X.g.t0)]}:{})})}
+function preMsg(o){const X=PX,now=performance.now();if(typeof o.id!=='string'||o.id.length>12||o.id===X.id)return;
+  if(o.k==='bye')return void X.ppl.delete(o.id);
+  if(o.k==='hi'){if(!X.ppl.has(o.id)&&X.ppl.size>=80)return;const p=X.ppl.get(o.id)||{pick:{}};p.nick=clean(o.nick)||'참가자';p.c=PC[o.c]||PC[0];p.r=+o.r||0;p.t=now;X.ppl.set(o.id,p);
+    if(Array.isArray(o.g)&&!X.g&&X.in&&now-X.at>1200){const[s,b,e]=o.g.map(Number);if(s>0&&b>=0&&b<20&&e>=0&&e<preLen(s)-6000)preStart(s,b,e)}return}
+  const p=X.ppl.get(o.id);if(!p)return;p.t=now;
+  if(o.k==='go'&&X.in&&!X.g&&preLead()===o.id&&+o.s>0)return preStart(+o.s,clamp(+o.b||0,0,12),0);
+  if(o.k==='pick'&&X.g&&+o.s===X.g.seed&&Number.isInteger(o.n)&&o.n>=0&&o.n<6)p.pick[o.n]=o.o?1:0}
+/* 가장 먼저 들어온 사람이 방장. 방장이 나가면 다음 사람이 이어받는다 */
+const preLead=()=>{const a=[...PX.ppl].map(([i,p])=>[p.r,i]);if(PX.in)a.push([PX.r,PX.id]);a.sort((x,y)=>x[0]-y[0]||(x[1]<y[1]?-1:1));return a[0]?.[1]};
+const prePlan=seed=>{const r=rng(seed),a=OX.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return{qs:a.slice(0,6),n:4+Math.floor(r()*3),f:.35+r()*.3}}; // n번째 문제를 푸는 도중 f 지점에서 정전
+const preLen=seed=>{const p=prePlan(seed);return T0+(p.n-1)*(TQ+TR)+p.f*TQ};
+function preForm(){const X=PX,e=$('pj');e.hidden=!!X.g;if(X.g)return;
+  if(!X.in){e.innerHTML=`<form><label for="pn">별명<input id="pn" maxlength="8" autocomplete="off" placeholder="8글자까지" value="${esc(S.nick||'')}"></label><label for="pr">반 코드(선택)<input id="pr" maxlength="8" autocomplete="off" placeholder="예: 2-3" value="${esc(X.room)}"></label><button class="go">입장하기</button></form><p>다른 사람에게 보이니 실명과 학번은 쓰지 말자. 반 코드가 같은 사람끼리 만난다.</p><button class="lnk" id="px">선생님용: 미로로 바로 가기</button>`;
+    e.querySelector('form').onsubmit=v=>{v.preventDefault();const n=clean($('pn').value);if(!n)return $('pn').focus();S.nick=n;const rm=clean($('pr').value);S.room=rm;save();sfx.ok();if(rm!==X.room){X.room=rm;preNet()}$('pj').innerHTML='<p>들어가는 중…</p>';
+      const t=performance.now(),w=()=>{if(PX!==X)return;if(performance.now()-t<(X.n?2300:4500))return setTimeout(w,150);X.r=Math.max(0,...[...X.ppl.values()].map(p=>p.r))+1;X.in=true;X.at=performance.now()-(X.n?0:9e3);X.sig='';preBeat();preForm()};w()};
+    $('px').onclick=()=>{S.pre=1;save();preEnd();titleShow()};return}
+  e.innerHTML='<div id="pw2"></div>';X.sig=''}
+function preStart(seed,b,el){const X=PX;X.g={seed,b,t0:performance.now()-el,...prePlan(seed),pick:{},bad:0,k:-1,ph:''};X.ppl.forEach(p=>p.pick={});
+  const r=rng(seed^77);X.bots=Array.from({length:b},(_,i)=>({id:'b'+i,nick:'가상 '+(i+1),c:PC[(i*3+1)%7],bot:1,mv:X.g.qs.map(q=>{const a=OX[q][1],o=r()<.8?a:1-a,t=.6+r()*.37;return r()<.33?[[.6+r()*.26,1-o],[Math.max(t,.88),o]]:[[t,o]]})}));preForm();sfx.eye()}
+const prePick=o=>{const X=PX,g=X?.g;if(!g||g.ph!=='q'||paused())return;if(g.pick[g.k]===o)return;g.pick[g.k]=o;sfx.tap();X.net?.send({k:'pick',id:X.id,s:g.seed,n:g.k,o})};
+document.querySelectorAll('#pf>button').forEach(b=>b.onclick=()=>prePick(+b.dataset.o));
+addEventListener('keydown',e=>{if($('pre').hidden||e.target.tagName==='INPUT')return;if(/^(o|ArrowLeft)$/i.test(e.key))prePick(1);if(/^(x|ArrowRight)$/i.test(e.key))prePick(0)});
+function preTick(){const X=PX,g=X.g,now=performance.now(),[bo,bx]=document.querySelectorAll('#pf>button'),led=$('led'),set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
+  let ph='lobby',k=-1,u=0;if(g){const e=now-g.t0;if(e>=preLen(g.seed))return preDark();if(e<T0){ph='count';u=e/T0}else{const t=e-T0;k=Math.floor(t/(TQ+TR));const w=t-k*(TQ+TR);ph=w<TQ?'q':'r';u=w<TQ?w/TQ:(w-TQ)/TR}
+    if(ph!==g.ph||k!==g.k){g.ph=ph;g.k=k;if(ph==='r'){const a=OX[g.qs[k]][1],ok=g.pick[k]===a;g.okNow=ok;if(ok)sfx.ok();else{sfx.no();g.bad++}tone(120,.6,'sawtooth',.08,0,40)}else if(ph==='q')tone(880,.25,'square',.05)}}
+  led.classList.toggle('q',ph==='q'||ph==='r');const Q0=k>=0?OX[g.qs[k]]:null,all=preAll();
+  bo.className=ph==='r'?(Q0[1]?'ok':'fall'):'';bx.className=ph==='r'?(Q0[1]?'fall':'ok'):'';bo.disabled=bx.disabled=ph!=='q';
+  const real=all.filter(p=>!p.bot).length;
+  if(ph==='lobby'){set('ps',X.n?`연결됨 · 지금 ${real}명 대기 중`:now-X.born<8000?'연결하는 중…':'다른 기기와 연결되지 않음 · 가상 참가자와 한다');set('pq','전기와 자기 OX 생존전');$('pt').style.width='100%';if(X.in)preWait(real)}
+  else if(ph==='count'){set('ps',`참가자 ${real}명${g.b?` + 가상 ${g.b}명`:''}`);set('pq',`${Math.ceil((1-u)*4)}`);$('pt').style.width=(1-u)*100+'%'}
+  else if(ph==='q'){set('ps',`${k+1}번째 문제 · 맞으면 O, 틀리면 X`);set('pq',Q0[0]);$('pt').style.width=(1-u)*100+'%'}
+  else{set('ps',`정답은 ${Q0[1]?'O':'X'} · ${g.okNow?'살아남았다!':g.pick[k]===undefined?'고르지 못했다':'바닥이 꺼졌다! 로프로 올라온다'}`);set('pq',Q0[3]);$('pt').style.width='0'}
+  preDraw(all,ph,k,u)}
+function preAll(){const X=PX,a=[...X.ppl].map(([id,p])=>({id,...p}));if(X.in)a.push({id:X.id,nick:S.nick,c:'#ffd166',me:1,r:X.r});if(X.g)a.push(...X.bots);return a}
+function preWait(n){const X=PX,e=$('pw2');if(!e)return;const l=preLead(),mine=l===X.id,sig=mine+'/'+n+'/'+(X.ppl.get(l)?.nick||'')+(X.n>0);if(sig===X.sig)return;X.sig=sig;
+  e.innerHTML=mine?`<button class="go" style="width:100%" id="pg">${n>1?`${n}명이 함께 시작하기`:'시작하기'}</button><p>${n>1?'네가 방장이다. 모두 들어오면 시작하자.':X.n?'네가 방장이다. 친구들이 들어오기를 기다리거나 가상 참가자와 바로 시작하자.':'다른 기기와 연결되지 않았다. 가상 참가자와 시작한다.'}</p>`:`<p style="font-size:17px;margin:0"><b>${esc(X.ppl.get(l)?.nick||'')}</b> 방장이 시작하기를 기다리는 중 · ${n}명</p>`;
+  if(mine)$('pg').onclick=()=>{const s=1+R(2e9),b=Math.max(0,8-n);X.net?.send({k:'go',id:X.id,s,b});preStart(s,b,0);preBeat()}}
+function preDraw(all,ph,k,u){const X=PX,box=$('pk'),ids=new Set();all.slice(0,70).forEach(p=>{ids.add(p.id);let e=X.els.get(p.id);if(!e){e=document.createElement('div');e.className='pp new'+(p.me?' me':p.bot?' bot':'');e.sl=X.slot=(X.slot||0)+1;e.innerHTML=kid(p.c,p.bot?'':esc([...p.nick][0]||''))+'<span></span>';box.append(e);X.els.set(p.id,e)}
+    const nm=e.lastChild;if(nm.textContent!==p.nick)nm.textContent=p.nick;
+    let side=-1;if(k>=0){if(p.me)side=X.g.pick[k]??-1;else if(p.bot){for(const[t,o]of p.mv[k])if(ph==='r'||u>=t)side=o}else side=p.pick[k]??-1}
+    const key=(k>=0&&side>=0?k:'w')+'/'+side;if(e.dataset.k!==key){e.dataset.k=key;const n=e.sl+Math.max(0,k)*5,a=(n*.7549+.2)%1,b=(n*.5698+.35)%1,low=ph==='lobby'?46:78;e.style.left=(side<0?(ph==='lobby'?6+a*88:p.me?50:40+a*20):side?6+a*36:58+a*36)+'%';e.style.top=(p.me&&side<0&&ph!=='lobby'?62:14+b*low)+'%'}
+    e.classList.toggle('dn',ph==='r'&&u>.12&&u<.86&&side!==OX[X.g.qs[k]][1])});
+  X.els.forEach((e,i)=>{if(!ids.has(i)){e.remove();X.els.delete(i)}})}
+/* 정전: 불이 두 번 깜빡이다 꺼지고, 어둠 속에 눈만 깜빡인다. 그다음 미로 입구 화면으로 */
+function preDark(){const X=PX,d=$('dark'),H1=$('pf').getBoundingClientRect(),eyes=[...X.els.values()].slice(0,40).map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.33]});
+  S.pre=1;S.preBad=X.g.bad;if(!S.name)S.name=S.nick||'';save();preEnd();run++;const my=run,at2=(f,t)=>setTimeout(()=>{if(run===my)f()},t);
+  d.hidden=false;d.style.opacity=.75;tone(60,.5,'sawtooth',.12,0,45);at2(()=>d.style.opacity=.1,260);at2(()=>{d.style.opacity=.85;tone(55,.4,'sawtooth',.1)},720);at2(()=>d.style.opacity=.25,1000);
+  at2(()=>{d.style.opacity=1;tone(420,1.3,'sawtooth',.12,0,28);boom(.22)},1500);
+  at2(()=>{d.innerHTML=eyes.map(([x,y],i)=>`<i style="left:${x}px;top:${y}px;animation-delay:${(i%7)*.31}s"></i>`).join('')+'<b>어? 정전이다!</b>'},2500);
+  at2(()=>{d.innerHTML='<b>…손전등이 어디 있더라?</b>'},5000);at2(()=>tone(1900,.05,'square',.08),6500);
+  at2(()=>{titleShow();$('title').animate?.([{opacity:0},{opacity:1}],{duration:900});d.hidden=true;d.innerHTML='';$('pk').innerHTML=''},6700)}
+const boot=()=>S.pre||S.in?titleShow():preShow();
+build();boot();requestAnimationFrame(tickMaze);
 }
 </script>
 </body>
