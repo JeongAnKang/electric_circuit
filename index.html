@@ -290,9 +290,9 @@ function build(){
   D=pickd.map((p,i)=>({x:p[0],y:p[1],real:kind[i]===1}));
   dec={};for(let y=0;y<H;y++)for(let x=0;x<W;x++)dec[y*W+x]=r();
   if(!S.pos)S.pos=[...ST0];if(!S.seen||S.seen.length!==W*H)S.seen='0'.repeat(W*H);
-  seen=[...S.seen];P={x:S.pos[0],y:S.pos[1],fx:S.pos[0],fy:S.pos[1],dir:S.pos[1]===H-2&&S.pos[0]===1?(open(1,H-3)?0:1):0,ph:0,mv:null};ang=-Math.PI/2+P.dir*Math.PI/2;base=null;litT=S.out?9:0;
+  seen=[...S.seen];vis=[];P={x:S.pos[0],y:S.pos[1],fx:S.pos[0],fy:S.pos[1],dir:S.pos[1]===H-2&&S.pos[0]===1?(open(1,H-3)?0:1):0,ph:0,mv:null};ang=-Math.PI/2+P.dir*Math.PI/2;base=null;litT=S.out?9:0;
 }
-let P,seen,ang=0,base=null,litT=0,held=[],ptr=null,ts=80,dpr=1,cw=0,ch=0;
+let P,seen,vis=[],ang=0,base=null,litT=0,held=[],ptr=null,ts=80,dpr=1,cw=0,ch=0;
 const cv=$('cv'),cx=cv.getContext('2d'),LC=document.createElement('canvas'),lx=LC.getContext('2d'),mini=$('mini'),mx=mini.getContext('2d');
 function size(){dpr=Math.min(1.5,devicePixelRatio||1);const w=innerWidth,h=innerHeight;ts=clamp(Math.min(w/6.4,h/6.2),52,118);cw=cv.width=Math.round(w*dpr);ch=cv.height=Math.round(h*dpr);LC.width=cw>>1;LC.height=ch>>1;base=null}
 addEventListener('resize',()=>{if(!$('maze').hidden)size()});
@@ -366,7 +366,7 @@ function wayDraw(sx,sy,z,now,f){const n=(WAY.length-1)*f,m=Math.floor(n),c=cx,pt
   if(f>=1){c.fillStyle='#7a3a00';for(let i=0;i<WAY.length-1;i++){const[a,b]=[pt(i),pt(i+1)],t=(now*1.3+i*.5)%1;if(i%2)continue;const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;c.save();c.translate(x,y);c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));c.beginPath();c.moveTo(.17*z,0);c.lineTo(-.1*z,-.15*z);c.lineTo(-.03*z,0);c.lineTo(-.1*z,.15*z);c.fill();c.restore()}}
   else{const v=pts[pts.length-1],g=c.createRadialGradient(...v,0,...v,z*.9);g.addColorStop(0,'rgba(255,250,210,1)');g.addColorStop(1,'rgba(255,200,40,0)');c.fillStyle=g;c.fillRect(v[0]-z,v[1]-z,2*z,2*z)}}
 const RNG=6.4,HALF=.62;
-function rays(half){const n=70,ox=P.fx+.5,oy=P.fy+.55,o=[];for(let i=0;i<=n;i++){const a=ang-half+2*half*i/n,dx=Math.cos(a),dy=Math.sin(a);let t=0;for(;t<RNG;t+=.05){const x=Math.floor(ox+dx*t),y=Math.floor(oy+dy*t);if(!open(x,y)){let lo=t-.05;for(let j=0;j<5;j++){const m=(lo+t)/2;if(open(Math.floor(ox+dx*m),Math.floor(oy+dy*m)))lo=m;else t=m}t+=dy<-.12&&open(x,y+1)&&Math.floor(oy+dy*lo)===y+1?.95:.3;break}if(t<5&&y>=0&&seen[y*W+x]!=='1')seen[y*W+x]='1'}o.push([ox+dx*t,oy+dy*t])}return o}
+function rays(half){const n=70,ox=P.fx+.5,oy=P.fy+.55,o=[];for(let i=0;i<=n;i++){const a=ang-half+2*half*i/n,dx=Math.cos(a),dy=Math.sin(a);let t=0;for(;t<RNG;t+=.05){const x=Math.floor(ox+dx*t),y=Math.floor(oy+dy*t);if(!open(x,y)){let lo=t-.05;for(let j=0;j<5;j++){const m=(lo+t)/2;if(open(Math.floor(ox+dx*m),Math.floor(oy+dy*m)))lo=m;else t=m}t+=dy<-.12&&open(x,y+1)&&Math.floor(oy+dy*lo)===y+1?.95:.3;break}if(t<5.6&&y>=0&&seen[y*W+x]!=='1')seen[y*W+x]='1'}o.push([ox+dx*t,oy+dy*t])}return o}
 function draw(now){
   if(!base)paint();const u=base.u,hd=66*dpr,fit=Math.min(cw/W,(ch-hd)/H)*.97,e=S.out?clamp((litT-.4)/2.2,0,1):0,k=e*e*(3-2*e),z=u+(fit-u)*k,camx=(P.fx+.5)*(1-k)+W/2*k,camy=(P.fy+.4)*(1-k)+H/2*k,sx=x=>(x-camx)*z+cw/2,sy=y=>(y-camy)*z+ch/2+hd/2*k;
   cx.fillStyle=S.out&&k>.5?'#1c3a43':'#0a1a1f';cx.fillRect(0,0,cw,ch);cx.drawImage(base,sx(0),sy(0),W*z,H*z);
@@ -376,12 +376,19 @@ function draw(now){
   if(ex<1){cx.globalAlpha=ex>.6?(1-ex)/.4:1;man(cx,...mp,z*1.02*(1-ex*.28),ex?0:P.dir,ex?now*11:P.ph,ex>0||P.mv!==null);cx.globalAlpha=1}
   if(S.out&&litT>4)return;
   // 어둠을 덮고 손전등 빛만큼 지운다
-  const s=.5;lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,LC.width,LC.height);lx.fillStyle='rgba(3,8,11,.965)';lx.fillRect(0,0,LC.width,LC.height);lx.globalCompositeOperation='destination-out';lx.setTransform(s,0,0,s,0,0);
+  const s=.5;lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,LC.width,LC.height);lx.fillStyle='rgb(3,8,11)';lx.fillRect(0,0,LC.width,LC.height);lx.globalCompositeOperation='destination-out';lx.setTransform(s,0,0,s,0,0);
+  // 탐색한 곳만 희미하게 남긴다. 가 보지 않은 곳은 완전히 까맣다
+  const sn=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&G[y][x]&&seen[y*W+x]==='1';
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,X=sx(x),Y=sy(y);if(X>cw||Y>ch||X+z<0||Y+z<0)continue;let on;
+    if(G[y][x])on=sn(x,y);else{on=false;for(let a=-1;a<2&&!on;a++)for(let b=-1;b<2;b++)if(sn(x+b,y+a)){on=true;break}}
+    if(!on)continue;vis[i]=Math.min(1,(vis[i]||0)+.05);
+    const hide=!G[y][x]&&open(x,y+1)&&!sn(x,y+1),x0=Math.round(X*s)/s,y0=Math.round(Y*s)/s,x1=Math.round((X+z)*s)/s,y1=Math.round((Y+z*(hide?TOP:1))*s)/s; // 아직 못 본 쪽의 벽면과 문은 가린다
+    lx.fillStyle=`rgba(0,0,0,${.24*vis[i]})`;lx.fillRect(x0,y0,x1-x0,y1-y0)}
   const fl=.94+.06*Math.sin(now*13)*Math.sin(now*7.3),ox=sx(P.fx+.5),oy=sy(P.fy+.55),cone=(c,half,a0,rgb)=>{const R0=rays(half),g=c.createRadialGradient(ox,oy,z*.2,ox,oy,z*RNG);g.addColorStop(0,`rgba(${rgb},${a0*fl})`);g.addColorStop(.55,`rgba(${rgb},${a0*.75*fl})`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.beginPath();c.moveTo(ox,oy);R0.forEach(p=>c.lineTo(sx(p[0]),sy(p[1])));c.closePath();c.fill()};
   cone(lx,HALF,.42,'0,0,0');cone(lx,HALF*.86,.5,'0,0,0');cone(lx,HALF*.68,.75,'0,0,0');
   const pool=(x,y,r,a)=>{const X=sx(x),Y=sy(y),g=lx.createRadialGradient(X,Y,0,X,Y,r*z);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(X-r*z,Y-r*z,2*r*z,2*r*z)};
   pool(P.fx+.5,P.fy+.45,1.35,.72);
-  D.forEach((d,i)=>{const st=S.dr[i];if(st===undefined)pool(d.x+.5,d.y,.62,.34+.08*Math.sin(now*2+i));else if(st>=0)pool(d.x+.5,d.y-.2,1.7,.9)});pool(EX[0]+.5,EX[1]-.3,.9,.42+.12*Math.sin(now*3));
+  D.forEach((d,i)=>{if(!sn(d.x,d.y))return;const st=S.dr[i];if(st===undefined)pool(d.x+.5,d.y,.62,.34+.08*Math.sin(now*2+i));else if(st>=0)pool(d.x+.5,d.y-.2,1.7,.9)});if(sn(EX[0],EX[1]))pool(EX[0]+.5,EX[1]-.3,.9,.42+.12*Math.sin(now*3));
   if(S.out&&litT>0){const r=litT*litT*3.2;pool(EX[0]+.5,EX[1]-.2,r+2,1);pool(EX[0]+.5,EX[1]-.2,r*1.6+2,1)}
   cx.imageSmoothingEnabled=true;cx.drawImage(LC,0,0,cw,ch);
   if(!S.out){cx.globalCompositeOperation='overlay';cone(cx,HALF*.8,.32,'255,206,110');cx.globalCompositeOperation='source-over'}
