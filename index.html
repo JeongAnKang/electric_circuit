@@ -55,6 +55,9 @@ svg text{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;font-weight:7
 #menu{background:#0b1a1fd9;box-shadow:0 0 0 2px #2f6270;padding:6px 14px;font-weight:600}
 #toast{position:absolute;left:50%;top:max(84px,13%);transform:translateX(-50%);background:#fff6e0;color:#0b1a1f;font-weight:700;padding:10px 18px;border-radius:6px;width:max-content;max-width:88%;text-align:center;transition:opacity .3s;opacity:0;pointer-events:none}
 #toast.on{opacity:1}
+#esc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;background:radial-gradient(closest-side,#0b1a1fd9,#0b1a1f66 70%,#0b1a1f00);animation:esc .5s both}
+#esc b{font:400 clamp(50px,11vw,130px)/1 "Black Han Sans","Do Hyeon","Malgun Gothic",sans-serif;color:#ffd166}#esc span{font-weight:700;font-size:clamp(16px,2.4vw,24px);margin-top:12px}
+@keyframes esc{from{opacity:0;transform:scale(1.25)}}
 #act{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:60px;font-size:20px;padding:8px 32px;background:var(--lit);color:#0b1a1f;font-weight:700;box-shadow:0 5px 0 #a87416}
 .dpad{position:absolute;right:16px;bottom:max(18px,env(safe-area-inset-bottom,0px));display:none;grid-template:repeat(3,56px)/repeat(3,56px);gap:4px}
 .dpad button{background:#0b1a1fcc;box-shadow:inset 0 0 0 2px #5b8a96;display:grid;place-items:center;touch-action:none}
@@ -118,6 +121,7 @@ svg text{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;font-weight:7
  <canvas id="cv" aria-label="어두운 미로. 방향키로 이동하고 스페이스로 문을 연다"></canvas>
  <div class="hud"><div class="keys" id="keys" role="img"></div><aside><button id="menu">메뉴</button><canvas id="mini" aria-hidden="true"></canvas></aside></div>
  <div id="toast" role="status"></div>
+ <div id="esc" hidden><b>블랙아웃 탈출!</b><span></span></div>
  <button id="act" hidden>문 열기</button>
  <div class="dpad"><i></i><button data-d="0" aria-label="위로"><svg viewBox="0 0 24 24"><path d="M12 4L22 19H2Z"/></svg></button><i></i><button data-d="3" aria-label="왼쪽으로"><svg viewBox="0 0 24 24"><path d="M4 12L19 2V22Z"/></svg></button><i></i><button data-d="1" aria-label="오른쪽으로"><svg viewBox="0 0 24 24"><path d="M20 12L5 2V22Z"/></svg></button><i></i><button data-d="2" aria-label="아래로"><svg viewBox="0 0 24 24"><path d="M12 20L2 5H22Z"/></svg></button><i></i></div>
 </div>
@@ -259,7 +263,7 @@ $('enter').onclick=()=>{sfx.tap();$('title').classList.add('enter');[0,.3,.6,.9]
 $('snd').onclick=()=>{S.snd=!S.snd;save();titleShow()};
 const full=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
 $('fs').onclick=full;
-const renew=()=>modal('<h2>처음부터 다시 할까?</h2><p>모은 열쇠가 사라지고, 미로와 문의 위치도 새로 바뀐다.</p>',[['새 미로 시작',()=>{const{snd,last}=S;S={...fresh(),snd,last};save();build();titleShow()}],['취소',()=>{}]]);
+const renew=()=>modal('<h2>처음부터 다시 할까?</h2><p>모은 열쇠가 사라지고, 미로와 문의 위치도 새로 바뀐다.</p>',[['새 미로 시작',()=>{const{snd,last}=S;S={...fresh(),snd,last};save();escaping=false;build();titleShow()}],['취소',()=>{}]]);
 $('new').onclick=renew;
 const jump=()=>{modal(`<h2>방 바로 가기</h2><p>수업에서 필요한 방만 골라 연다. 푼 방의 열쇠도 얻는다.</p><div class="opt" style="margin-top:12px">${Q.map((q,i)=>`<button data-j="${i}">${i+1}. ${q.t} <span style="font-weight:400">(${q.s})${S.star[i]?' · 열쇠 얻음':''}</span></button>`).join('')}</div>`,[['닫기',()=>{}]]);$('dlg').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{$('veil').hidden=true;door0=-1;S.in=1;start(+b.dataset.j)})};
 $('jump').onclick=jump;
@@ -267,7 +271,7 @@ $('menu').onclick=()=>{modal(`<h2>메뉴</h2><p>방향키나 화면을 누른 �
 const menuF=[];
 /* ───── 미로 만들기: 저장된 씨앗으로 늘 같은 미로가 나온다 ───── */
 const CW0=8,CH0=6,W=CW0*2+1,H=CH0*2+1,DX=[0,1,0,-1],DY=[-1,0,1,0];
-let G,D,EX,ST0,dec;
+let G,D,EX,ST0,dec,WAY=[]; // WAY: 출발에서 출구까지 가장 짧은 길
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const open=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&G[y][x]===1;
 const dist=(sx,sy)=>{const d=new Map([[sy*W+sx,0]]),q=[[sx,sy]];for(const[x,y]of q)for(let k=0;k<4;k++){const a=x+DX[k],b=y+DY[k];if(open(a,b)&&!d.has(b*W+a)){d.set(b*W+a,d.get(y*W+x)+1);q.push([a,b])}}return d};
@@ -282,6 +286,7 @@ function build(){
   pickd.push(pool.splice(ri(pool.length),1)[0]);
   while(pickd.length<11&&pool.length){const ms=pickd.map(p=>dist(...p));let bi=0,bv=-1;pool.forEach((p,i)=>{const v=Math.min(...ms.map(m=>m.get(p[1]*W+p[0])))+r();if(v>bv)bv=v,bi=i});pickd.push(pool.splice(bi,1)[0])}
   const kind=pickd.map((_,i)=>i<6?1:0);for(let i=kind.length-1;i>0;i--){const j=ri(i+1);[kind[i],kind[j]]=[kind[j],kind[i]]}
+  {const d=dist(...EX);let[x,y]=ST0;WAY=[[x,y]];while(d.get(y*W+x)>0){const n=d.get(y*W+x)-1,k=[0,1,2,3].find(k=>open(x+DX[k],y+DY[k])&&d.get((y+DY[k])*W+x+DX[k])===n);x+=DX[k];y+=DY[k];WAY.push([x,y])}}
   D=pickd.map((p,i)=>({x:p[0],y:p[1],real:kind[i]===1}));
   dec={};for(let y=0;y<H;y++)for(let x=0;x<W;x++)dec[y*W+x]=r();
   if(!S.pos)S.pos=[...ST0];if(!S.seen||S.seen.length!==W*H)S.seen='0'.repeat(W*H);
@@ -351,14 +356,24 @@ function man(c,x,y,s,dir,ph,mv){ // 손전등을 든 사람. x,y는 발 위치
   else if(!up){T(-.23,-.45,.09,.2,.04,Y);T(.13,-.45,.1,.16,.04,Yd);c.fillStyle=sk;c.beginPath();c.arc(.17*s,-.28*s,.045*s,0,7);c.fill();torch(.17,-.27,Math.PI/2)}
   else{T(-.23,-.45,.09,.2,.04,Y);T(.13,-.42,.09,.12,.04,Yd)}
   c.restore()}
+/* 탈출 장면 시각(초): 불이 켜짐 → 최단 길 표시 → 출구로 걸어 나감 → 탈출 글자 → 증명서 */
+const LIT={way:2.4,walk:6,gone:7.3,cert:9.6};
+function wayDraw(sx,sy,z,now,f){const n=(WAY.length-1)*f,m=Math.floor(n),c=cx,pt=i=>[sx(WAY[i][0]+.5),sy(WAY[i][1]+.5)],pts=[];
+  for(let i=0;i<=m;i++)pts.push(pt(i));if(m<WAY.length-1){const a=pt(m),b=pt(m+1),t=n-m;pts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}else pts.push([sx(EX[0]+.5),sy(EX[1]-.02)]);
+  c.fillStyle='rgba(255,196,0,.62)';for(let i=0;i<=m;i++)c.fillRect(sx(WAY[i][0]),sy(WAY[i][1]),z+1,z+1);
+  const line=(w,k)=>{c.strokeStyle=k;c.lineWidth=w*z;c.lineJoin=c.lineCap='round';c.beginPath();pts.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.stroke()};
+  line(.5,'rgba(255,214,60,.55)');line(.26,'#ffb300');line(.12,'#fff3b8');
+  if(f>=1){c.fillStyle='#7a3a00';for(let i=0;i<WAY.length-1;i++){const[a,b]=[pt(i),pt(i+1)],t=(now*1.3+i*.5)%1;if(i%2)continue;const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;c.save();c.translate(x,y);c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));c.beginPath();c.moveTo(.17*z,0);c.lineTo(-.1*z,-.15*z);c.lineTo(-.03*z,0);c.lineTo(-.1*z,.15*z);c.fill();c.restore()}}
+  else{const v=pts[pts.length-1],g=c.createRadialGradient(...v,0,...v,z*.9);g.addColorStop(0,'rgba(255,250,210,1)');g.addColorStop(1,'rgba(255,200,40,0)');c.fillStyle=g;c.fillRect(v[0]-z,v[1]-z,2*z,2*z)}}
 const RNG=6.4,HALF=.62;
 function rays(half){const n=70,ox=P.fx+.5,oy=P.fy+.55,o=[];for(let i=0;i<=n;i++){const a=ang-half+2*half*i/n,dx=Math.cos(a),dy=Math.sin(a);let t=0;for(;t<RNG;t+=.05){const x=Math.floor(ox+dx*t),y=Math.floor(oy+dy*t);if(!open(x,y)){let lo=t-.05;for(let j=0;j<5;j++){const m=(lo+t)/2;if(open(Math.floor(ox+dx*m),Math.floor(oy+dy*m)))lo=m;else t=m}t+=dy<-.12&&open(x,y+1)&&Math.floor(oy+dy*lo)===y+1?.95:.3;break}if(t<5&&y>=0&&seen[y*W+x]!=='1')seen[y*W+x]='1'}o.push([ox+dx*t,oy+dy*t])}return o}
 function draw(now){
   if(!base)paint();const u=base.u,hd=66*dpr,fit=Math.min(cw/W,(ch-hd)/H)*.97,e=S.out?clamp((litT-.4)/2.2,0,1):0,k=e*e*(3-2*e),z=u+(fit-u)*k,camx=(P.fx+.5)*(1-k)+W/2*k,camy=(P.fy+.4)*(1-k)+H/2*k,sx=x=>(x-camx)*z+cw/2,sy=y=>(y-camy)*z+ch/2+hd/2*k;
   cx.fillStyle=S.out&&k>.5?'#1c3a43':'#0a1a1f';cx.fillRect(0,0,cw,ch);cx.drawImage(base,sx(0),sy(0),W*z,H*z);
-  if(S.out&&k>0)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=dec[y*W+x];if(!G[y][x]&&open(x,y+1)&&r>=.4&&r<.66){const X=sx(x+.5),Y=sy(y+.55),g=cx.createRadialGradient(X,Y,0,X,Y,z*1.5);g.addColorStop(0,`rgba(255,236,170,${.5*k})`);g.addColorStop(1,'rgba(255,220,140,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=g;cx.fillRect(X-z*1.5,Y-z*1.5,z*3,z*3);cx.globalCompositeOperation='source-over'}}
-  const mp=[sx(P.fx+.5),sy(P.fy+.86)];
-  man(cx,...mp,z*1.02,P.dir,P.ph,P.mv!==null);
+  if(S.out&&k>0)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=dec[y*W+x];if(!G[y][x]&&open(x,y+1)&&r>=.4&&r<.66){const X=sx(x+.5),Y=sy(y+.55),g=cx.createRadialGradient(X,Y,0,X,Y,z*1.5);g.addColorStop(0,`rgba(214,232,235,${.3*k})`);g.addColorStop(1,'rgba(214,232,235,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=g;cx.fillRect(X-z*1.5,Y-z*1.5,z*3,z*3);cx.globalCompositeOperation='source-over'}}
+  if(S.out&&litT>LIT.way)wayDraw(sx,sy,z,now,clamp((litT-LIT.way)/(LIT.walk-LIT.way-.3),0,1));
+  const ex=escaping?clamp((litT-LIT.walk)/(LIT.gone-LIT.walk),0,1):0,mp=[sx(P.fx+.5),sy(P.fy+.86-ex*.8)]; // 길이 다 켜지면 출구로 걸어 나간다
+  if(ex<1){cx.globalAlpha=ex>.6?(1-ex)/.4:1;man(cx,...mp,z*1.02*(1-ex*.28),ex?0:P.dir,ex?now*11:P.ph,ex>0||P.mv!==null);cx.globalAlpha=1}
   if(S.out&&litT>4)return;
   // 어둠을 덮고 손전등 빛만큼 지운다
   const s=.5;lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,LC.width,LC.height);lx.fillStyle='rgba(3,8,11,.965)';lx.fillRect(0,0,LC.width,LC.height);lx.globalCompositeOperation='destination-out';lx.setTransform(s,0,0,s,0,0);
@@ -378,6 +393,7 @@ function hudDraw(){mini.style.display=S.out?'none':'';const n=done();$('keys').i
 let toastT=0;const toast=(t,ms=2600)=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)};
 /* ───── 움직이기 ───── */
 const doorAt=()=>P.x===EX[0]&&P.y===EX[1]?'exit':D.findIndex(d=>d.x===P.x&&d.y===P.y);
+let escaping=false; // 탈출 장면이 나오는 동안
 let wait=false; // 문 앞에 막 닿았을 때는 위쪽 키를 새로 눌러야 문이 열린다
 let near=-1,busy=false,last0=0,bump=0;
 const KD={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3,'ㅈ':0,'ㅇ':1,'ㄴ':2,'ㅁ':3};
@@ -389,8 +405,11 @@ cv.onpointerdown=e=>{if(!live())return;cv.setPointerCapture(e.pointerId);ptr=[e.
 $('act').onclick=()=>{if(live()&&near!==-1)enterDoor(near)};
 const want=()=>{if(held.length){const o=[...held].reverse();return o}if(ptr){const dx=ptr[0]-innerWidth/2,dy=ptr[1]-innerHeight/2;if(Math.hypot(dx,dy)<ts*.45)return[];const h=dx>0?1:3,v=dy>0?2:0;return Math.abs(dx)>Math.abs(dy)?[h,...(Math.abs(dy)>ts*.4?[v]:[])]:[v,...(Math.abs(dx)>ts*.4?[h]:[])]}return[]};
 function tickMaze(now){requestAnimationFrame(tickMaze);const t=now/1000,d=Math.min(.05,t-last0);last0=t;if($('maze').hidden)return;
-  if(S.out&&litT<9)litT+=d;
-  if(live()&&!(S.out&&litT<4)){let left=d*4.6;
+  if(S.out&&litT<9&&!escaping)litT=9;if(escaping&&!paused()){const a=litT;litT+=d;const at2=t=>a<t&&litT>=t;
+    if(at2(LIT.way))toast(`출발에서 출구까지 가장 짧은 길, ${WAY.length-1}칸`,3400);if(a>=LIT.way&&litT<LIT.walk-.3){const i=x=>Math.floor((WAY.length-1)*clamp((x-LIT.way)/(LIT.walk-LIT.way-.3),0,1));if(i(a)!==i(litT))tone(420+i(litT)*18,.07,'triangle',.06)}
+    if(at2(LIT.gone)){const e=$('esc');e.hidden=false;e.lastChild.textContent=`${S.name||'참가자'}, 어둠에서 빠져나왔다`;sfx.win()}
+    if(litT>=LIT.cert){escaping=false;litT=9;$('esc').hidden=true;cert()}}
+  if(live()&&!escaping){let left=d*4.6;
     while(left>0){if(P.mv===null){const w=want();if(w[0]!==0)wait=false;let k=w.find(k=>open(P.x+DX[k],P.y+DY[k]));if(w.length&&k===undefined){P.dir=w[0];if(w[0]===0&&doorAt()!==-1&&!wait){held=[];ptr=null;enterDoor(doorAt());break}}
         if(k===undefined)break;if(w[0]===0&&doorAt()!==-1&&!wait){held=[];ptr=null;enterDoor(doorAt());break}P.dir=k;P.mv=k}
       const tx=P.x+DX[P.mv],ty=P.y+DY[P.mv],r=Math.abs(tx-P.fx)+Math.abs(ty-P.fy),m=Math.min(r,left);P.fx+=DX[P.mv]*m;P.fy+=DY[P.mv]*m;left-=m;P.ph+=m*7;
@@ -412,7 +431,7 @@ function enterDoor(n){
   const q=Q.findIndex((_,i)=>!S.star[i]);
   if(d.real&&q>=0)return doorFx(true,()=>{door0=n;start(q)});
   doorFx(false,()=>{S.dr[n]=-1;save();base=null;const e=EMPTY[n%EMPTY.length];view('room0');$('room0').innerHTML=`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="rg" cx="600" cy="380" r="430" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#04090b" stop-opacity="0"/><stop offset=".75" stop-color="#04090b" stop-opacity=".8"/><stop offset="1" stop-color="#04090b"/></radialGradient></defs><rect width="1200" height="800" fill="#5c8088"/><path d="M0 0H1200L900 140H300Z" fill="#37585f"/><path d="M0 0L300 140V520L0 760Z" fill="#46686f"/><path d="M1200 0L900 140V520L1200 760Z" fill="#3b5b62"/><path d="M0 760L300 520H900L1200 760V800H0Z" fill="#8a6a4c"/><path d="M450 520L300 800M600 520V800M750 520L900 800M180 616H1020M60 712H1140" stroke="#6b4f36" stroke-width="5"/><path d="M300 440H900" stroke="#46686f" stroke-width="10"/>${e[1]}<rect width="1200" height="800" fill="url(#rg)"/></svg><div><h2>빈 방이다</h2><p>${e[0]}</p><button class="go">미로로 나가기</button></div>`;const b=$('room0').querySelector('button');b.onclick=()=>{sfx.tap();hub()};b.focus()})}
-function hub(){run++;key=null;view('maze');held=[];ptr=null;busy=false;P.dir=2;size();hudDraw();if(!tick)tick=performance.now();near=-2;
+function hub(){run++;key=null;escaping=false;$('esc').hidden=true;view('maze');held=[];ptr=null;busy=false;P.dir=2;size();hudDraw();if(!tick)tick=performance.now();near=-2;
   if(!S.told){S.told=1;save();P.dir=open(1,H-3)?0:1;toast('문을 찾아 열어 보자. 방향키나 화면을 누른 채로 움직인다.',5000)}
   else if(done()===6&&!S.out)toast('열쇠 6개를 모두 모았다! 출구를 찾아가자.',4500)}
 /* ───── 출구 번호판 ───── */
@@ -423,7 +442,7 @@ function exitDoor(){const n=done();held=[];ptr=null;
   const press=k=>{if(k==='지움')inp=inp.slice(0,-1);else if(k==='확인'){if(inp===S.code.join('')){$('veil').hidden=true;padKey=null;return freeAll()}sfx.no();$('dm').textContent=inp.length<6?'6자리를 모두 눌러야 한다.':'번호가 맞지 않는다. 열쇠의 순서를 다시 확인하자.';if(inp.length===6)inp='';return show()}else if(inp.length<6)inp+=k;$('dm').textContent='';tone(500+60*(+k||0),.08,'square',.05);show()};
   $('dlg').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>press(b.dataset.n));$('dlg').querySelector('[data-n="1"]').focus();padKey=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('지움')}}
 let padKey=null;addEventListener('keydown',e=>{if(padKey&&!$('veil').hidden&&$('dlg').querySelector('.pad'))padKey(e)});
-function freeAll(){S.out=1;hudDraw();stopClock();save();litT=0;base=null;near=-2;P.dir=0;tone(80,1.2,'sawtooth',.06,0,320);[0,.5,.9,1.2,1.4,1.55].forEach((t,i)=>tone(330+i*70,.2,'triangle',.1,.3+t));setTimeout(()=>sfx.win(),2300);toast('불이 들어온다!',3000);const r=run;setTimeout(()=>{if(r===run&&!$('maze').hidden)cert()},5200)}
+function freeAll(){S.out=1;hudDraw();stopClock();save();litT=0;base=null;near=-2;P.dir=0;tone(80,1.2,'sawtooth',.06,0,320);[0,.5,.9,1.2,1.4,1.55].forEach((t,i)=>tone(330+i*70,.2,'triangle',.1,.3+t));toast('불이 들어온다!',2200);escaping=true}
 
 /* ───── 공통 틀 ───── */
 let run=0,key=null,life=5,err=0,cur=-1,stage=null,tick=0,quit=false;
@@ -936,7 +955,7 @@ function ox(){
   modal(`<h2>OX 생존전</h2><p>참가자 23명이 남았다. O와 X 중 맞는 쪽으로 달려라. 틀린 쪽은 바닥이 꺼진다. 배터리 5칸으로 10문제를 버텨 보자.</p>`,[['시작',rd],['돌아가기',hub]])}
 function escape(){run++;stopClock();S.ox=1;save();sfx.win();modal('<h2>끝까지 살아남았다!</h2><p>10문제를 모두 버텨 냈다. 탈출 증명서에 생존전 기록이 남는다.</p>',[['미로로 돌아가기',hub]])}
 function cert(){const m=Math.floor(S.sec/60),st=Object.values(S.star).reduce((a,b)=>a+b,0),d=new Date(),w=Object.entries(S.miss).filter(([k,v])=>+k<6&&v).sort((a,b)=>b[1]-a[1]).slice(0,2);
-  modal(`<div style="float:right;width:84px">${kid('#ffd166',S.num)}</div><h2>탈출 증명서</h2><p>미로에 불이 모두 켜졌다. ${esc(S.name||'이름 없는 참가자')}, 출구를 열고 탈출했다!</p><dl class="pass"><dt>참가 번호</dt><dd>${S.num}번</dd><dt>날짜</dt><dd>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</dd><dt>걸린 시간</dt><dd>${m}분 ${Math.floor(S.sec%60)}초</dd><dt>모은 번개</dt><dd>${st} / 18개</dd>${S.ox?'<dt>OX 생존전</dt><dd>생존</dd>':''}</dl>${w.length?`<p><b>한 번 더 볼 내용</b></p><ul>${w.map(([k,v])=>`<li>${Q[k].s} (실수 ${v}번): ${Q[k].h[0]}</li>`).join('')}</ul>`:'<p><b>실수 없이 탈출했다. 완벽하다!</b></p>'}<p style="font-size:14px">이 화면을 캡처해서 제출할 수 있다.</p>`,[['환해진 미로 보기',hub],['보너스: OX 생존전',ox]])}
+  modal(`<div style="float:right;width:84px">${kid('#ffd166',S.num)}</div><h2>탈출 증명서</h2><p>미로에 불이 모두 켜졌다. ${esc(S.name||'이름 없는 참가자')}, 블랙아웃에서 탈출했다!</p><dl class="pass"><dt>참가 번호</dt><dd>${S.num}번</dd><dt>날짜</dt><dd>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</dd><dt>걸린 시간</dt><dd>${m}분 ${Math.floor(S.sec%60)}초</dd><dt>모은 번개</dt><dd>${st} / 18개</dd>${S.ox?'<dt>OX 생존전</dt><dd>생존</dd>':''}</dl>${w.length?`<p><b>한 번 더 볼 내용</b></p><ul>${w.map(([k,v])=>`<li>${Q[k].s} (실수 ${v}번): ${Q[k].h[0]}</li>`).join('')}</ul>`:'<p><b>실수 없이 탈출했다. 완벽하다!</b></p>'}<p style="font-size:14px">이 화면을 캡처해서 제출할 수 있다.</p>`,[['환해진 미로 보기',hub],['보너스: OX 생존전',ox]])}
 
 build();titleShow();requestAnimationFrame(tickMaze);
 }
