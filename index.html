@@ -195,15 +195,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
 .cmp section>svg{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
 .cmp p{padding:0 12px;font-size:15px;font-weight:600}.lum{height:12px;margin:6px 12px 0;background:#24454e;border-radius:6px;overflow:hidden}.lum i{display:block;height:100%;background:var(--lit);transition:width .25s}
 /* 유리 다리 */
-.bridge{height:clamp(300px,52vw,440px);perspective:700px;background:linear-gradient(#0b1a1f,#04090b);position:relative;overflow:hidden}
-.lane{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(38deg);display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:0 9% 128px}
-.gl{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
-.gl>*{height:clamp(54px,9vw,84px);border-radius:6px;background:#5fe3ff30;box-shadow:inset 0 0 0 2px #5fe3ff70;display:grid;place-items:center;font:400 clamp(20px,3.4vw,30px)/1.1 var(--head);padding:4px;color:var(--ink);text-align:center}
-.gl button{background:#5fe3ff;color:var(--on);box-shadow:inset 0 8px 0 #ffffff70}
-.gl button:hover:enabled{background:#a9f1ff}.gl button.br{animation:br .6s forwards}.gl .dim{opacity:.35}
-.gl button.jp{background:var(--lit)}
-@keyframes br{30%{transform:rotate(4deg) scale(.95)}to{transform:translateY(200px) rotate(40deg) scale(.3);opacity:0}}
-.runner{position:absolute;bottom:0;left:50%;width:74px;margin-left:-37px;transition:transform .35s cubic-bezier(.3,-.4,.6,1.2)}
+.gb{position:relative;aspect-ratio:600/510}.gb canvas{display:block;width:100%;height:100%}
+.gl button{position:absolute;top:56%;height:14%;min-height:0;background:none;font-size:0;border-radius:6px;cursor:pointer}.gl button:disabled{opacity:0}
 .tm{height:8px;background:#0b1a1f;border-radius:4px;overflow:hidden}.tm i{display:block;height:100%;background:var(--spark);width:100%}
 /* OX 생존전 */
 .ox{display:grid;grid-template-columns:1fr 1fr;height:clamp(300px,50vw,440px);position:relative}
@@ -745,6 +738,32 @@ function q3(){
 
 /* ═════ 4. 옴의 유리 다리 ═════ */
 const fm=x=>String(Math.round(x*1000)/1000);
+/* ───── 유리 다리 장면(캔버스 600×510). d는 앞뒤 거리(0이 지금 건널 칸), u는 좌우(-1~1) ───── */
+const GC=1.333,gk=d=>1/Math.max(.2,d+1+GC),gp=(u,d)=>{const k=gk(d);return[400-100*GC*k+u*506*k,150+467*k]},gcol=i=>(i-1)*2/3;
+const HB=(()=>{const P=(f,p)=>[f,new Path2D(p)];return{ // 뒷모습: 발 (0,0), 키 320
+  l:[P('#23424d','M-38 -84H-6L-8 -8H-42Z'),P('#fff6e0','M-48 -16H-6V0H-54Q-56 -12 -48 -16Z')],r:[P('#1a343d','M4 -84H36L42 -8H8Z'),P('#fff6e0','M6 -16H46Q56 -10 52 0H6Z')],
+  b:[P('#f2b632','M-56 -168Q-52 -208 -2 -210Q50 -208 54 -168L46 -68H-48Z'),P('#c98a1c','M28 -204Q51 -194 54 -168L46 -68H20Z'),P('#2c7f8f','M-22 -186H16Q32 -186 32 -170V-110Q32 -94 16 -94H-22Q-38 -94 -38 -110V-170Q-38 -186 -22 -186Z'),P('#3b9bab','M-22 -186H16Q32 -186 32 -170V-156H-38V-170Q-38 -186 -22 -186Z'),P('#1f6370','M-26 -136H20V-104H-26Z'),P('#d99f22','M-42 -200Q-2 -180 38 -200L32 -218H-36Z'),P('#d79d77','M-16 -234H12V-208H-16Z'),
+     P('#eab58f','M-55 -258A9 13 0 1 0 -37 -258A9 13 0 1 0 -55 -258ZM33 -258A9 13 0 1 0 51 -258A9 13 0 1 0 33 -258Z'),P('#2a1b18','M-48 -264Q-54 -318 -2 -320Q50 -318 44 -264Q42 -224 -2 -222Q-46 -224 -48 -264Z'),P('#6b4a3d','M-32 -294Q-12 -314 14 -308L13 -301Q-10 -306 -27 -289Z')]}})();
+function backMan(c,x,y,h,ph,mv,lean=0){const s=h/320,w=mv?Math.sin(ph):0;c.save();c.translate(x,y);c.fillStyle='#0008';c.beginPath();c.ellipse(0,0,70*s,12*s,0,0,7);c.fill();c.scale(s,s);c.rotate(lean);
+  const D=(a,dy)=>{c.save();c.translate(0,dy);a.forEach(([f,p])=>{c.fillStyle=f;c.fill(p)});c.restore()};D(HB.l,-Math.max(0,w)*26);D(HB.r,-Math.max(0,-w)*26);c.translate(0,mv?-Math.abs(Math.cos(ph))*7:0);
+  for(const q of[-1,1]){const v=q*w*16;c.strokeStyle=q<0?'#f2b632':'#c98a1c';c.lineWidth=28;c.lineCap='round';c.beginPath();c.moveTo(q*50-1,-172);c.quadraticCurveTo(q*70,-134,q*62,-94+v);c.stroke();c.fillStyle='#eab58f';c.beginPath();c.arc(q*62,-84+v,13,0,7);c.fill()}
+  D(HB.b,0);c.restore()}
+/* 말풍선 속 회로. c: V 전원 전압, R 저항들, A 전류, par 병렬, vm 저항에 걸리는 전압. '?'가 구할 값이고 맞히면 ans로 바뀐다 */
+function bubbleArt(c,q,solved,tipX){
+  const T=(t,x,y,s=24,al='center')=>{const ask=t==='?';c.font=`700 ${ask&&!solved?s+8:s}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;c.textAlign=al;c.fillStyle=ask?(solved?'#0a6b76':'#c2301c'):'#0b1a1f';c.fillText(ask&&solved?q.o[0]:t,x,y)};
+  c.save();c.fillStyle='#fff6e0';c.strokeStyle='#0b1a1f';c.lineWidth=5;c.lineJoin='round';const bx=8,by=8,bw=384,bh=184,tx=clamp(210+(tipX-210)*.5,60,350);
+  c.beginPath();c.moveTo(bx+22,by);c.arcTo(bx+bw,by,bx+bw,by+bh,22);c.arcTo(bx+bw,by+bh,bx,by+bh,22);c.lineTo(tx+20,by+bh);c.lineTo(tx+(tipX-tx)*.25,by+bh+38);c.lineTo(tx-18,by+bh);c.arcTo(bx,by+bh,bx,by,22);c.arcTo(bx,by,bx+bw,by,22);c.closePath();c.stroke();c.fill();
+  const L=(...p)=>{c.strokeStyle='#c77a2e';c.lineWidth=6;c.lineCap='round';c.beginPath();p.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.stroke()},
+   Z=(x,y,w=74)=>{c.fillStyle='#fff6e0';c.fillRect(x-w/2,y-13,w,26);c.strokeStyle='#0b1a1f';c.lineWidth=4.5;c.beginPath();c.moveTo(x-w/2,y);for(let i=0;i<6;i++)c.lineTo(x-w/2+w*(i+.5)/6,y+(i%2?11:-11));c.lineTo(x+w/2,y);c.stroke()},
+   B=(x,y)=>{rr(c,x-34,y-17,62,34,4,'#0b1a1f');c.fillStyle='#e0342f';c.fillRect(x+6,y-17,22,34);c.fillStyle='#93a5a8';c.fillRect(x+28,y-8,7,16);c.strokeStyle='#fff';c.lineWidth=3.5;c.beginPath();c.moveTo(x-27,y);c.lineTo(x-15,y);c.moveTo(x+11,y);c.lineTo(x+23,y);c.moveTo(x+17,y-6);c.lineTo(x+17,y+6);c.stroke()},
+   M=(x,y,t,k)=>{c.fillStyle='#fff';c.strokeStyle=k;c.lineWidth=5;c.beginPath();c.arc(x,y,20,0,7);c.fill();c.stroke();T(t,x,y+8,22)};
+  const k=q.c;
+  if(k.wires){T('재질과 길이가 같은 니크롬선',200,42,21);[[3,'가는 선'],[9,'중간 선'],[18,'굵은 선']].forEach(([w,t],i)=>{const y=76+i*42;c.strokeStyle='#7d8b92';c.lineWidth=w;c.lineCap='butt';c.beginPath();c.moveTo(40,y);c.lineTo(250,y);c.stroke();T(t,270,y+8,22,'left')})}
+  else if(k.graph){c.strokeStyle='#0b1a1f';c.lineWidth=4;c.beginPath();c.moveTo(80,28);c.lineTo(80,160);c.lineTo(340,160);c.stroke();[[165,38,'#d8432e','A'],[250,62,'#b07a08','B'],[310,118,'#0a7f95','C']].forEach(([x,y,f,t])=>{c.strokeStyle=f;c.lineWidth=5;c.beginPath();c.moveTo(80,160);c.lineTo(x,y);c.stroke();T(t,x+15,y+6,23)});T('전류',46,44,20);T('전압',352,184,20,'right')}
+  else{const y0=62,y1=140;L([40,y0],[360,y0],[360,y1],[40,y1],[40,y0]);
+    if(k.par){L([110,y0],[110,y0-28],[290,y0-28],[290,y0]);L([110,y0],[110,y0+28],[290,y0+28],[290,y0]);c.strokeStyle='#fff6e0';c.lineWidth=10;c.lineCap='butt';c.beginPath();c.moveTo(116,y0);c.lineTo(284,y0);c.stroke();Z(200,y0-28);Z(200,y0+28);T('?',252,y0+3,22);c.strokeStyle='#c2301c';c.lineWidth=2.5;c.setLineDash([5,4]);c.beginPath();c.moveTo(162,y0-12);c.lineTo(162,y0-3);c.lineTo(232,y0-3);c.stroke();c.setLineDash([]);B(200,y1);T(k.V,200,y1+43)}
+    else{const xs=k.R.length>1?[125,275]:[200];xs.forEach((x,i)=>{Z(x,y0);T(k.R[i],x,y0-21)});B(125,y1);T(k.V,125,y1+43);M(275,y1,'A','#e0342f');T(k.A,275,y1+45)}}
+  c.restore()}
 function q4(){
   const D=[{h:'전압을 맞춰라',R:20,V:3,T:.3,fix:'R'},{h:'저항을 맞춰라',R:10,V:9,T:.6,fix:'V'},{h:'둘 다 맞춰라',R:50,V:2,T:.4,fix:''}];
   const dial=k=>go(()=>{
@@ -764,27 +783,62 @@ function q4(){
     $('fire').onclick=()=>{if(busy)return;const I=V/Rr;g('it').textContent=fm(I)+' A';g('bm').setAttribute('stroke-width',clamp(I*40,3,30));sfx.zap();if(Math.abs(I-q.T)<1e-6){busy=true;$('fire').disabled=$('vv').disabled=$('rr').disabled=true;g('lk').setAttribute('fill','#ff6a5c');sfx.ok();wrap(`${V} V ÷ ${Rr} Ω = ${q.T} A. 자물쇠가 녹았다!`,k,()=>k<2?dial(k+1):bridge())}else{say(`${V} V ÷ ${Rr} Ω = ${fm(I)} A. 전류가 너무 ${I<q.T?'약하다':'세다'}.`,'bad');hurt()}}});
   const gen=()=>{const r1=pick([10,15,20,30]),i1=pick([.2,.3,.4,.5]),r2=pick([20,30,40]),i2=pick([100,200,300,500]),r3=pick([10,15,20]),i3=pick([.2,.4,.6]);const a=pick([2,4,6,8]),b=a+pick([2,4]),i4=pick([.5,1]);const v5=pick([6,9,12]);
     return[
-     {q:`저항 ${r1} Ω에 ${fm(r1*i1)} V를 걸면 전류는?`,o:[fm(i1)+' A',fm(i1*10)+' A',fm(i1+.1)+' A'],w:`I = V ÷ R = ${fm(r1*i1)} ÷ ${r1} = ${fm(i1)} A`},
-     {q:`저항 ${r2} Ω에 ${i2} mA가 흐를 때 전압은?`,o:[fm(r2*i2/1000)+' V',fm(r2*i2)+' V',fm(r2*i2/100)+' V'],w:`${i2} mA = ${i2/1000} A, V = I × R = ${fm(r2*i2/1000)} V`},
-     {q:`${fm(r3*i3)} V를 걸었더니 ${i3} A가 흘렀다. 저항은?`,o:[r3+' Ω',fm(r3*2)+' Ω',fm(r3/2)+' Ω'],w:`R = V ÷ I = ${fm(r3*i3)} ÷ ${i3} = ${r3} Ω`},
-     {q:`${a} Ω과 ${b} Ω을 직렬로 잇고 ${fm((a+b)*i4)} V를 걸었다. 회로에 흐르는 전류는?`,o:[fm(i4)+' A',fm(i4*2)+' A',fm(i4*3)+' A'],w:`전체 저항 ${a}+${b}=${a+b} Ω, 전류 ${fm((a+b)*i4)} ÷ ${a+b} = ${fm(i4)} A`},
-     {q:`크기가 같은 저항 2개를 병렬로 잇고 ${v5} V 전지에 연결했다. 저항 하나에 걸리는 전압은?`,o:[v5+' V',fm(v5/2)+' V',v5*2+' V'],w:`병렬에서는 각 저항에 걸리는 전압이 전원 전압과 같다. ${v5} V`},
-     {q:'재질과 길이가 같은 니크롬선에서 저항이 가장 큰 것은?',o:['가장 가는 선','가장 굵은 선','모두 같다'],w:'도선이 가늘수록 전자가 지나가기 어려워 저항이 커진다.'},
-     {q:'그래프에서 저항이 가장 큰 것은?',g:1,o:['C','A','B'],w:'같은 전압에서 전류가 가장 약하게 흐르는 C의 저항이 가장 크다.'}]};
-  const graph='<svg viewBox="0 0 300 190" style="width:100%;max-width:320px;display:block"><path d="M40 12V155H285" fill="none" stroke="#fff1d8" stroke-width="3"/><path d="M40 155L135 25" stroke="#ff6a5c" stroke-width="5"/><path d="M40 155L215 50" stroke="#ffd166" stroke-width="5"/><path d="M40 155L265 110" stroke="#5fe3ff" stroke-width="5"/><text x="142" y="32" font-size="18" fill="#ff6a5c">A</text><text x="222" y="56" font-size="18" fill="#ffd166">B</text><text x="271" y="116" font-size="18" fill="#5fe3ff">C</text><text x="240" y="180" font-size="16" fill="#fff1d8">전압</text><text x="2" y="24" font-size="16" fill="#fff1d8">전류</text></svg>';
+     {q:`저항 ${r1} Ω에 ${fm(r1*i1)} V를 걸면 전류는?`,o:[fm(i1)+' A',fm(i1*10)+' A',fm(i1+.1)+' A'],c:{V:fm(r1*i1)+' V',R:[r1+' Ω'],A:'?'},w:`I = V ÷ R = ${fm(r1*i1)} ÷ ${r1} = ${fm(i1)} A`},
+     {q:`저항 ${r2} Ω에 ${i2} mA가 흐를 때 전압은?`,o:[fm(r2*i2/1000)+' V',fm(r2*i2)+' V',fm(r2*i2/100)+' V'],c:{V:'?',R:[r2+' Ω'],A:i2+' mA'},w:`${i2} mA = ${i2/1000} A, V = I × R = ${fm(r2*i2/1000)} V`},
+     {q:`${fm(r3*i3)} V를 걸었더니 ${i3} A가 흘렀다. 저항은?`,o:[r3+' Ω',fm(r3*2)+' Ω',fm(r3/2)+' Ω'],c:{V:fm(r3*i3)+' V',R:['?'],A:i3+' A'},w:`R = V ÷ I = ${fm(r3*i3)} ÷ ${i3} = ${r3} Ω`},
+     {q:`${a} Ω과 ${b} Ω을 직렬로 잇고 ${fm((a+b)*i4)} V를 걸었다. 회로에 흐르는 전류는?`,o:[fm(i4)+' A',fm(i4*2)+' A',fm(i4*3)+' A'],c:{V:fm((a+b)*i4)+' V',R:[a+' Ω',b+' Ω'],A:'?'},w:`전체 저항 ${a}+${b}=${a+b} Ω, 전류 ${fm((a+b)*i4)} ÷ ${a+b} = ${fm(i4)} A`},
+     {q:`크기가 같은 저항 2개를 병렬로 잇고 ${v5} V 전지에 연결했다. 저항 하나에 걸리는 전압은?`,o:[v5+' V',fm(v5/2)+' V',v5*2+' V'],c:{V:v5+' V',par:1},w:`병렬에서는 각 저항에 걸리는 전압이 전원 전압과 같다. ${v5} V`},
+     {q:'재질과 길이가 같은 니크롬선에서 저항이 가장 큰 것은?',o:['가는 선','굵은 선','모두 같다'],c:{wires:1},w:'도선이 가늘수록 전자가 지나가기 어려워 저항이 커진다.'},
+     {q:'그래프에서 저항이 가장 큰 것은?',c:{graph:1},o:['C','A','B'],w:'같은 전압에서 전류가 가장 약하게 흐르는 C의 저항이 가장 크다.'}]};
   let L,at0=0;
-  const bridge=()=>{L=gen();at0=0;step()};
+  let was=null; // 지금 서 있는 칸: 밟은 유리와 깨진 유리
+  const bridge=()=>{L=gen();at0=0;was=null;step()};
   const step=()=>go(()=>{
-    const q=L[at0],o=mix(q.o);let T=60,end=false;
-    panel(`유리 다리 ${at0+1} / 7칸`,q.q,'정답이 적힌 유리만 몸무게를 버틴다. 60초 안에 뛰어라.',(q.g?graph:'')+'<div class="tm"><i id="pw"></i></div>');
-    const far=Math.min(3,6-at0);
-    $('scene').innerHTML=`<div class="bridge"><div class="lane">${Array.from({length:far},(_,i)=>`<div class="gl dim" style="opacity:${.15+.13*i}"><div></div><div></div><div></div></div>`).join('')}<div class="gl">${o.map(x=>`<button>${x}</button>`).join('')}</div></div><div class="runner">${kid('#ffd166',S.num)}</div></div>`;
-    const rn=$('scene').querySelector('.runner'),bs=[...$('scene').querySelectorAll('.gl button')];
-    bs.forEach((b,i)=>b.onclick=()=>{if(end||b.disabled)return;const dx=(b.getBoundingClientRect().left+b.offsetWidth/2)-($('scene').getBoundingClientRect().left+$('scene').offsetWidth/2);b.disabled=true;
-      if(o[i]===q.o[0]){end=true;rn.style.transform=`translate(${dx}px,-138px) scale(.8)`;b.style.opacity=1;b.classList.add('jp');sfx.ok();more(q.w,()=>{at0++;at0<7?step():study(3,clear)},at0<6?'다음 칸':'다리 건너기')}
-      else{rn.style.transform=`translate(${dx*.6}px,-40px)`;later(()=>rn.style.transform='',350);b.classList.add('br');tone(2200,.3,'sawtooth',.05,0,300);say('쨍그랑! 식을 다시 세워 보자. V = I × R','bad');hurt()}});
+    const q=L[at0],o=mix(q.o),last=at0===6;let T=60,end=false;
+    panel(`유리 다리 ${at0+1} / 7칸`,q.q,'말풍선 속 그림을 보고 답이 적힌 유리를 밟아라. 틀린 유리는 깨진다. 제한 시간은 60초다.','<div class="tm"><i id="pw"></i></div>');
+    $('scene').innerHTML=`<div class="gb"><canvas></canvas><div class="gl">${o.map((x,i)=>{const a=gp(gcol(i)-.32,.05)[0],b=gp(gcol(i)+.32,.05)[0];return `<button style="left:${a/6}%;width:${(b-a)/6}%" aria-label="${i+1}번 유리: ${x}">${x}</button>`}).join('')}</div></div>`;
+    const cvs=$('scene').querySelector('canvas'),c=cvs.getContext('2d'),bs=[...$('scene').querySelectorAll('.gl button')];
+    let hot=-1,cam=0,pd=-.9,pu=was?gcol(was.col):0,ph=0,mv=false,lean=0,act=null,good=-1,shake=0,solved=false;const gone=new Set(),bits=[],sparks=[];
+    bs.forEach((b,i)=>{b.onpointerenter=b.onfocus=()=>hot=i;b.onpointerleave=b.onblur=()=>hot=-1});
+    const quad=(i,d)=>{const u=gcol(i);return[gp(u-.31,d+.07),gp(u+.31,d+.07),gp(u+.31,d+.9),gp(u-.31,d+.9)]};
+    const path=a=>{c.beginPath();a.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath()};
+    const pane=(i,d,f,txt)=>{const a=quad(i,d),h=20*gk(d);c.fillStyle='#1a6f83';path([a[0],a[1],[a[1][0],a[1][1]+h],[a[0][0],a[0][1]+h]]);c.globalAlpha=f.a;c.fill();c.fillStyle=f.c;path(a);c.fill();c.globalAlpha=Math.min(1,f.a+.25);c.strokeStyle='#c9f6ff';c.lineWidth=Math.max(1,4*gk(d));c.stroke();c.globalAlpha=f.a*.5;c.fillStyle='#fff';const m=(p,q2,t)=>[p[0]+(q2[0]-p[0])*t,p[1]+(q2[1]-p[1])*t];path([m(a[0],a[1],.12),m(a[0],a[1],.24),m(a[3],a[2],.42),m(a[3],a[2],.3)]);c.fill();c.globalAlpha=1;
+      if(txt){let z=31;c.textAlign='center';c.textBaseline='middle';const w=(a[1][0]-a[0][0]+a[2][0]-a[3][0])/2*.86;do{c.font=`700 ${z}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;z--}while(c.measureText(txt).width>w&&z>12);c.fillStyle='#06222b';c.fillText(txt,(a[0][0]+a[1][0]+a[2][0]+a[3][0])/4,(a[0][1]+a[2][1])/2+1);c.textBaseline='alphabetic'}};
+    /* 유리를 조각으로 나누어 아래로 떨어뜨린다 */
+    const smash=i=>{const a=quad(i,0),P=(s,t)=>{const x0=a[0][0]+(a[1][0]-a[0][0])*s,x1=a[3][0]+(a[2][0]-a[3][0])*s,y0=a[0][1],y1=a[3][1];return[x0+(x1-x0)*t,y0+(y1-y0)*t]},nx=6,ny=3,g=[];
+      for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++)g.push(P(clamp((x+(x%nx?(Math.random()-.5)*.7:0))/nx,0,1),clamp((y+(y%ny?(Math.random()-.5)*.6:0))/ny,0,1)));
+      const cx0=(a[0][0]+a[1][0])/2;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*(nx+1)+x,A=g[k],B=g[k+1],C2=g[k+nx+1],D2=g[k+nx+2];for(const t of[[A,B,D2],[A,D2,C2]]){const mx=(t[0][0]+t[1][0]+t[2][0])/3,my=(t[0][1]+t[1][1]+t[2][1])/3;bits.push({p:t.map(v=>[v[0]-mx,v[1]-my]),x:mx,y:my,vx:(mx-cx0)*1.1+(Math.random()-.5)*70,vy:-60-Math.random()*110,r:0,vr:(Math.random()-.5)*11,w:Math.random()*.14,sq:1,f:pick(['#5fe3ff','#8aecff','#c9f6ff','#3fb9d6'])})}}
+      for(let k=0;k<26;k++)sparks.push({x:cx0+(Math.random()-.5)*130,y:a[0][1]-20,vx:(Math.random()-.5)*330,vy:-90-Math.random()*220,l:.5+Math.random()*.5});
+      gone.add(i);shake=.45;[2600,1900,3100,1500,2300].forEach((f,k)=>tone(f,.16,'triangle',.07,k*.045,f*.45));tone(110,.5,'sawtooth',.07,.05,40)};
+    const draw=now=>{const w=cvs.clientWidth,dp=Math.min(2,devicePixelRatio||1),pw=Math.round(w*dp);if(!w)return;if(cvs.width!==pw){cvs.width=pw;cvs.height=Math.round(pw*.85)}
+      c.setTransform(pw/600,0,0,pw/600,0,0);if(shake>0)c.translate(Math.sin(now*70)*shake*11,Math.cos(now*57)*shake*7);
+      let g=c.createLinearGradient(0,0,0,510);g.addColorStop(0,'#0d2229');g.addColorStop(.42,'#1b444f');g.addColorStop(1,'#050d10');c.fillStyle=g;c.fillRect(-20,-20,640,550);
+      g=c.createRadialGradient(382,190,5,382,190,230);g.addColorStop(0,'#ffe9a866');g.addColorStop(1,'#ffe9a800');c.fillStyle=g;c.fillRect(0,0,600,510);
+      for(const[x,ww,f]of[[-10,70,'#0a1b21'],[546,70,'#0a1b21'],[74,26,'#12313a'],[508,24,'#12313a']]){c.fillStyle=f;c.fillRect(x,0,ww,510);c.fillStyle='#ffffff0a';for(let y=14;y<510;y+=34)c.fillRect(x,y,ww,3)}
+      const D=7-at0-cam,put=(f,...v)=>{c.fillStyle=f;path(v.map(e=>gp(...e)));c.fill()}; // 건너편 발판과 문
+      {const k=gk(D+.9),[x,y]=gp(0,D+.9),h=250*k,ww=130*k;put('#5b8a96',[-1.15,D],[1.15,D],[1.15,D+1.3],[-1.15,D+1.3]);const[a,b]=[gp(-1.15,D),gp(1.15,D)];c.fillStyle='#24454e';c.fillRect(a[0],a[1],b[0]-a[0],60*gk(D));c.fillStyle='#0b1a1f';c.fillRect(x-ww/2-8*k,y-h-8*k,ww+16*k,h+8*k);c.fillStyle='#ffe08a';c.fillRect(x-ww/2,y-h,ww,h);g=c.createRadialGradient(x,y-h/2,1,x,y-h/2,h*1.5);g.addColorStop(0,'#ffe9a8aa');g.addColorStop(1,'#ffe9a800');c.fillStyle=g;c.fillRect(x-h*1.5,y-h*2,h*3,h*3)}
+      for(let i=6-at0;i>=0;i--){const d=i-cam;for(let k=0;k<3;k++){if(i===0){if(gone.has(k))continue;pane(k,d,good===k?{c:'#ffd166',a:.95}:{c:hot===k&&!end?'#b5f3ff':'#5fe3ff',a:end?.35:.86},end&&(good!==k||cam>.02)?'':o[k])}else pane(k,d,{c:'#5fe3ff',a:.3})}}
+      for(const b of bits){if(b.w>0)c.globalAlpha=.9;else c.globalAlpha=clamp((600-b.y)/150,0,.92);c.save();c.translate(b.x,b.y);c.rotate(b.r);c.scale(1,b.w>0?1:.45+.55*Math.abs(Math.cos(b.r*1.7)));c.fillStyle=b.f;path(b.p.map(v=>v));c.fill();c.strokeStyle='#eafcff';c.lineWidth=1.3;c.stroke();c.restore()}c.globalAlpha=1;
+      {const d=-1-cam;if(d>-2.2){if(!was)put('#7d9a9a',[-.5,d-.9],[.5,d-.9],[.5,d+.62],[-.5,d+.62]),put('#a9c0bd',[-.5,d+.56],[.5,d+.56],[.5,d+.62],[-.5,d+.62]),put('#c2503a',[-.4,d+.3],[.4,d+.3],[.4,d+.36],[-.4,d+.36]);else for(let k=0;k<3;k++)if(!was.gone.has(k))pane(k,d,k===was.col?{c:'#ffd166',a:.9}:{c:'#5fe3ff',a:.3})}}
+      for(const u of[-1.03,1.03]){c.strokeStyle='#93a5a8';c.lineCap='round';for(let d=-1.9-cam%1;d<D;d+=1){const a=gp(u,Math.max(-1.6,d)),b=gp(u,Math.min(D,d+1));c.lineWidth=13*gk(Math.max(-1.4,d));c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+        for(let i=-1;i<7-at0;i++){const d=i-cam+1;if(d<-1.3)continue;const[x,y]=gp(u,d),h=120*gk(d);c.strokeStyle='#4c7e8b';c.lineWidth=7*gk(d);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h);c.stroke();if(d+1<=D){const[x2,y2]=gp(u,d+1),h2=120*gk(d+1);c.lineWidth=4*gk(d);c.beginPath();c.moveTo(x,y-h);c.quadraticCurveTo((x+x2)/2,(y+y2)/2-(h+h2)/2+18*gk(d),x2,y2-h2);c.stroke()}}}
+      const mist=(y,a,v)=>{for(let i=0;i<5;i++){const x=((i*165+now*v)%820)-110,r2=c.createRadialGradient(x,0,4,x,0,140);r2.addColorStop(0,`rgba(170,205,212,${a})`);r2.addColorStop(1,'rgba(170,205,212,0)');c.save();c.translate(0,y);c.scale(1,.3);c.fillStyle=r2;c.fillRect(x-140,-140,280,280);c.restore()}};mist(492,.17,9);
+      for(const k of sparks){c.globalAlpha=clamp(k.l*2,0,1);c.fillStyle='#fff';c.fillRect(k.x,k.y,3.5,3.5)}c.globalAlpha=1;
+      const[x,y]=gp(pu,pd-cam),h=218*gk(pd-cam);backMan(c,x,y,h,ph,mv,lean);mist(520,.2,-14);
+      bubbleArt(c,q,solved,x)};
+    const walk=(a,b,t)=>a+(b-a)*(t*t*(3-2*t));
+    loop((d,now)=>{shake=Math.max(0,shake-d);
+      for(const b of bits){if(b.w>0){b.w-=d;continue}b.vy+=760*d;b.x+=b.vx*d;b.y+=b.vy*d;b.r+=b.vr*d}for(let i=bits.length;i--;)if(bits[i].y>620)bits.splice(i,1);for(const k of sparks){k.vy+=600*d;k.x+=k.vx*d;k.y+=k.vy*d;k.l-=d}for(let i=sparks.length;i--;)if(sparks[i].l<0)sparks.splice(i,1);
+      if(act){act.t+=d;act.f(act.t)}if(mv){const o2=Math.floor(ph/Math.PI);ph+=d*11;if(Math.floor(ph/Math.PI)!==o2)tone(end?760:300,.05,'triangle',.05)}
+      draw(now);if(end||act)return;T-=d;$('pw').style.width=T/60*100+'%';if(T<=0){T=60;shake=.4;say('시간 초과! 유리가 흔들린다. 다시 60초.','bad');hurt()}});
+    bs.forEach((b,i)=>b.onclick=()=>{if(end||act||b.disabled)return;const u0=pu,u1=gcol(i);
+      if(o[i]===q.o[0]){end=true;solved=true;good=i;bs.forEach(x=>x.disabled=true);sfx.ok();mv=true;
+        act={t:0,f:t=>{if(t<1)pd=walk(-.9,.1,t),pu=walk(u0,u1,t);else if(!last){cam=walk(0,1,Math.min(1,(t-1)/.8));mv=false;if(t>1.8)act=null}else{pd=walk(.1,1.75,Math.min(1,(t-1)/1.7));pu=walk(u1,0,Math.min(1,(t-1)/1.7));cam=walk(0,1.25,Math.min(1,(t-1)/1.9));if(t>2.7)mv=false;if(t>2.95)act=null}}};
+        more(q.w,()=>{was={col:i,gone};at0++;at0<7?step():study(3,clear)},last?'다리 건너기':'다음 칸')}
+      else{b.disabled=true;mv=true;let broke=false;
+        act={t:0,f:t=>{if(t<.4){pd=walk(-.9,-.3,t/.4);pu=walk(u0,u0+(u1-u0)*.7,t/.4)}else{if(!broke){broke=true;mv=false;smash(i);say('쨍그랑! 유리가 깨져 떨어졌다. 말풍선의 회로를 보고 식을 다시 세워 보자. V = I × R','bad');if(hurt())return}const e=Math.min(1,(t-.4)/.6);pd=walk(-.3,-.9,e);pu=walk(u0+(u1-u0)*.7,u0,e);lean=Math.sin(e*Math.PI)*-.13*(Math.sign(u1-u0)||1);if(e>=1){lean=0;act=null}}}}}});
     key=e=>{const i='123'.indexOf(e.key);if(i>=0)bs[i].click()};
-    loop(d=>{if(end)return;T-=d;$('pw').style.width=T/60*100+'%';if(T<=0){T=60;say('시간 초과! 유리가 흔들린다. 다시 60초.','bad');hurt()}})});
+    draw(0)});
   dial(0);
 }
 
