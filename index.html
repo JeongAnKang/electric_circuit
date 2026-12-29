@@ -598,10 +598,10 @@ const GEN=[[
  ()=>{const n=2+R(3),v=pick([1.5,2,3,4,5]);return{q:`똑같은 전구 ${n}개를 직렬로 잇고 ${num(n*v)} V 전원에 연결했다. 전구 하나에 걸리는 전압은 몇 V일까?`,n:v,u:'V',h:`똑같은 전구이므로 전압이 똑같이 나뉜다. ${num(n*v)} ÷ ${n}`}},
  ()=>{const[a,b,c]=mix([1,2,3,4,5,6]);return yn()?{q:`멀티탭에 병렬로 연결된 세 전기 기구에 각각 ${a} A, ${b} A, ${c} A의 전류가 흐른다. 멀티탭 전선에 흐르는 전체 전류는 몇 A일까?`,n:a+b+c,u:'A',h:`전체 전류는 각 갈래 전류의 합이다. ${a} + ${b} + ${c}`}:{q:`병렬로 연결된 두 전기 기구 A와 B에 흐르는 전체 전류가 ${a+b} A이다. A에 ${a} A가 흐른다면 B에는 몇 A가 흐를까?`,n:b,u:'A',h:`전체 전류는 각 갈래 전류의 합이다. ${a+b} − ${a}`}},
  ()=>{const r=pick([15,20,25,30,40,50]),m=pick([100,200,300,400]);return{q:`니크롬선에 연결한 전압계가 ${num(r*m/1000)} V, 전류계가 ${m} mA를 가리킨다. 니크롬선의 저항은 몇 Ω일까?`,n:r,u:'Ω',h:`${m} mA = ${m/1000} A, 저항 = ${num(r*m/1000)} ÷ ${m/1000}`}}],[
- ()=>{const r=pick([10,20,30,40]),i=pick([.1,.2,.3]),k=pick([.4,.5,.6]);return{q:`어떤 저항에 ${num(r*i)} V를 걸면 ${i} A가 흐른다. 이 저항에 ${k} A가 흐르게 하려면 몇 V를 걸어야 할까?`,n:Math.round(r*k),u:'V',h:`먼저 저항을 구해라.${fx(`<i>R</i> = ${frac('<i>V</i>','<i>I</i>')} = ${frac(num(r*i)+' V',i+' A')} = ${r} Ω`)}전압을 구해라.${fx(`<i>V</i> = <i>IR</i> = ${k} A × ${r} Ω = ?`)}`}},
- ()=>{const k=pick([3,5,6]),K={3:'삼',5:'오',6:'육'}[k];return yn()?{q:`전압이 일정할 때 저항을 ${k}배로 키우면 전류는 처음의 몇 배가 될까? 분수로 입력하자.`,a:[`1/${k}`,`1/${k}배`,`${k}분의1`,`${k}분의1배`,`${K}분의일`,`${K}분의일배`],h:'저항이 2배일 때 전류는 1/2배였다. 1/2처럼 입력하면 된다.'}:{q:`전압이 일정할 때 저항을 처음의 1/${k}로 줄이면 전류는 처음의 몇 배가 될까?`,n:k,u:'배',h:'저항이 1/2배가 되면 전류는 2배가 된다.'}},
- ()=>{const r=pick([10,15,20,30]),v=pick([3,6]),k=pick([2,3]);return{q:`${r} Ω인 저항에 걸린 전압을 ${v} V에서 ${v*k} V로 높였다. 이제 이 저항의 크기는 몇 Ω일까?`,n:r,u:'Ω',h:'전압을 바꾸면 전류가 달라진다. 저항도 달라질까?',w:'저항은 저항체의 길이와 굵기, 저항체를 만드는 물질의 종류에 의해 결정된다. 전압을 변화시켜도 저항이 달라지지 않는다.'}},
- ()=>{const r=pick([2,3,4,5]),l=pick([2,3,4]),i=pick([.2,.5,1,2]),v=num(r*l*i);return{q:`길이 1 m인 니크롬선의 저항이 ${r} Ω이다. 재질과 굵기가 같은 길이 ${l} m의 니크롬선에 ${v} V를 걸면 몇 A가 흐를까?`,n:i,u:'A',h:`길이가 ${l}배이므로 저항은 ${r*l} Ω이다. 전류 = ${v} ÷ ${r*l}`}}],[
+ ()=>{const r=pick([10,20,30,40]),i=pick([.1,.2,.3]),k=pick([.4,.5,.6]);return{q:`어떤 저항에 ${num(r*i)} V를 걸면 ${i} A가 흐른다. 이 저항에 ${k} A가 흐르게 하려면 몇 V를 걸어야 할까?`,n:Math.round(r*k),u:'V',h:`먼저 저항을 구해라.${fx(`<i>R</i> = ${frac('<i>V</i>','<i>I</i>')} = ${frac(num(r*i)+' V',i+' A')} = ${r} Ω`)}전압을 구해라.${fx(`<i>V</i> = <i>IR</i> = ${k} A × ${r} Ω = ?`)}`,fin:`저항은 ${r} Ω으로 일정하다.${fx(`<i>R</i> = ${frac('<i>V</i>','<i>I</i>')} = ${frac(num(r*i)+' V',i+' A')} = ${r} Ω`)}따라서 걸어야 할 전압은 ${Math.round(r*k)} V이다.${fx(`<i>V</i> = <i>IR</i> = ${k} A × ${r} Ω = ${Math.round(r*k)} V`)}`}},
+ ()=>{const k=pick([3,5,6]),K={3:'삼',5:'오',6:'육'}[k];return yn()?{q:`전압이 일정할 때 저항을 ${k}배로 키우면 전류는 처음의 몇 배가 될까? 분수로 입력하자.`,a:[`1/${k}`,`1/${k}배`,`${k}분의1`,`${k}분의1배`,`${K}분의일`,`${K}분의일배`],h:'저항이 2배일 때 전류는 1/2배였다. 1/2처럼 입력하면 된다.',fin:`전압이 일정할 때 전류는 저항에 반비례한다. 저항이 ${k}배가 되면 전류는 1/${k}배가 된다.`}:{q:`전압이 일정할 때 저항을 처음의 1/${k}로 줄이면 전류는 처음의 몇 배가 될까?`,n:k,u:'배',h:'저항이 1/2배가 되면 전류는 2배가 된다.',fin:`전압이 일정할 때 전류는 저항에 반비례한다. 저항이 1/${k}배가 되면 전류는 ${k}배가 된다.`}},
+ ()=>{const r=pick([10,15,20,30]),v=pick([3,6]),k=pick([2,3]);return{q:`${r} Ω인 저항에 걸린 전압을 ${v} V에서 ${v*k} V로 높였다. 이제 이 저항의 크기는 몇 Ω일까?`,n:r,u:'Ω',h:'전압을 바꾸면 전류가 달라진다. 저항도 달라질까?',fin:'저항은 저항체의 길이와 굵기, 저항체를 만드는 물질의 종류에 의해 결정된다. 전압을 변화시켜도 저항이 달라지지 않는다.'}},
+ ()=>{const r=pick([2,3,4,5]),l=pick([2,3,4]),i=pick([.2,.5,1,2]),v=num(r*l*i);return{q:`길이 1 m인 니크롬선의 저항이 ${r} Ω이다. 재질과 굵기가 같은 길이 ${l} m의 니크롬선에 ${v} V를 걸면 몇 A가 흐를까?`,n:i,u:'A',h:`길이가 ${l}배이므로 저항은 ${r*l} Ω이다. 전류 = ${v} ÷ ${r*l}`,fin:`저항은 길이에 비례하므로 ${r} Ω × ${l} = ${r*l} Ω이다.${fx(`<i>I</i> = ${frac('<i>V</i>','<i>R</i>')} = ${frac(v+' V',r*l+' Ω')} = ${i} A`)}`}}],[
  ()=>{const up=yn(),top=yn();return{q:`세로로 세운 도선에 전류가 ${up?'아래에서 위로':'위에서 아래로'} 흐른다. ${top?'위에서 내려다보면':'아래에서 올려다보면'} 자기장은 시계 방향일까, 시계 반대 방향일까?`,a:up===top?CCW:CW,h:`이렇게 보면 전류가 ${up===top?'나를 향해 온다':'나에게서 멀어진다'}.`}},
  ()=>{const[p,a]=pick([['왼쪽',DNW],['오른쪽',UPW],['위쪽',LE],['아래쪽',RI]]);return{q:`화면에서 나오는 전류(⊙)의 ${p}에 나침반을 놓았다. N극은 위, 아래, 왼쪽, 오른쪽 중 어디를 가리킬까?`,a,h:`그림에 보이는 들어가는 전류(⊗)의 ${p} 나침반과 비교해 보자. 전류의 방향이 반대다.`}},
  ()=>{const n=yn(),e=yn(),m=yn(),pole=e?!n:n;return{q:`전류가 흐르는 코일의 왼쪽 끝이 ${n?'N':'S'}극이다. 코일의 ${LR(e)} 끝에 막대자석의 ${m?'N':'S'}극을 가까이 하면 인력이 작용할까, 척력이 작용할까?`,a:pole===m?REP:ATT,h:`먼저 코일의 ${LR(e)} 끝이 무슨 극인지 찾자. 같은 극은 밀어낸다.`}},
@@ -625,7 +625,7 @@ function study(i,next,reveal){ // reveal: 결과 문제를 맞힌 뒤 실험 장
   const quiz=()=>{$('play').classList.add('quiz');$('panel').innerHTML=`<div class="step">심화 질문 ${no}</div><h3>${d.q}</h3>${d.pic?`<div class="qpic" id="qp">${d.pic(false)}</div>`:''}<form id="af"><label for="ai">정답</label><div class="ans"><input id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" ${d.n===undefined?'':'inputmode="decimal"'}>${d.u?`<b>${d.u}</b>`:''}<button class="go">확인</button></div></form><button class="alt" id="re">정리 다시 보기</button><div id="say" class="say" hidden></div>`;
     $('re').onclick=()=>{sfx.tap();read()};$('ai').focus();
     $('af').onsubmit=e=>{e.preventDefault();const t=$('ai').value;if(!t.trim())return say('정답을 입력하자.');
-      if(right(d,t)){sfx.ok();if(d.pic)$('qp').innerHTML=d.pic(true);$('ai').disabled=true;$('af').querySelector('button').disabled=true;$('re').hidden=true;more('정답이다!'+(d.w?'<br>'+d.w:''),()=>{$('play').classList.remove('quiz');next()},i<ST[cur].length-1?'다음 미션':'전기 되살리기')}
+      if(right(d,t)){sfx.ok();if(d.pic)$('qp').innerHTML=d.pic(true);$('ai').disabled=true;$('af').querySelector('button').disabled=true;$('re').hidden=true;more('정답이다!'+(d.fin?'<br>'+d.fin:''),()=>{$('play').classList.remove('quiz');next()},i<ST[cur].length-1?'다음 미션':'전기 되살리기')}
       else{sfx.no();if(!bad++){err++;S.miss[cur]=(S.miss[cur]||0)+1;save()}say(`아니다.<br>힌트: ${d.h||'첫소리는 '+cho(d.a[0])}${/<\/div>$/.test(d.h||'')?'':'<br>'}‘정리 다시 보기’를 눌러 원리를 확인해도 된다.`,'bad');$('ai').select()}}};
   result()}
 const wrap=(t,i,next)=>more(t,()=>study(i,next),'결과 정리하기');
@@ -854,6 +854,13 @@ const HB=(()=>{const P=(f,p)=>[f,new Path2D(p)];return{ // 뒷모습: 발 (0,0),
   l:[P('#23424d','M-38 -84H-6L-8 -8H-42Z'),P('#fff6e0','M-48 -16H-6V0H-54Q-56 -12 -48 -16Z')],r:[P('#1a343d','M4 -84H36L42 -8H8Z'),P('#fff6e0','M6 -16H46Q56 -10 52 0H6Z')],
   b:[P('#f2b632','M-56 -168Q-52 -208 -2 -210Q50 -208 54 -168L46 -68H-48Z'),P('#c98a1c','M28 -204Q51 -194 54 -168L46 -68H20Z'),P('#2c7f8f','M-22 -186H16Q32 -186 32 -170V-110Q32 -94 16 -94H-22Q-38 -94 -38 -110V-170Q-38 -186 -22 -186Z'),P('#3b9bab','M-22 -186H16Q32 -186 32 -170V-156H-38V-170Q-38 -186 -22 -186Z'),P('#1f6370','M-26 -136H20V-104H-26Z'),P('#d99f22','M-42 -200Q-2 -180 38 -200L32 -218H-36Z'),P('#d79d77','M-16 -234H12V-208H-16Z'),
      P('#eab58f','M-55 -258A9 13 0 1 0 -37 -258A9 13 0 1 0 -55 -258ZM33 -258A9 13 0 1 0 51 -258A9 13 0 1 0 33 -258Z'),P('#2a1b18','M-48 -264Q-54 -318 -2 -320Q50 -318 44 -264Q42 -224 -2 -222Q-46 -224 -48 -264Z'),P('#6b4a3d','M-32 -294Q-12 -314 14 -308L13 -301Q-10 -306 -27 -289Z')]}})();
+/* "아악!": 성대음(톱니파)을 모음 'ㅏ'의 공명 주파수로 걸러 만든 비명 */
+const scream=()=>{if(!S.snd)return;tone(60,.03,'sine',.0003);if(!ac)return;try{const t0=ac.currentTime+.02,out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
+  const o=ac.createOscillator(),v=ac.createOscillator(),vg=ac.createGain(),e=ac.createGain();o.type='sawtooth';v.frequency.value=8;vg.gain.value=14;v.connect(vg).connect(o.frequency);
+  [[0,300],[.15,390],[.22,360],[.34,520],[.62,470],[1.02,250]].forEach(([t,f],i)=>i?o.frequency.linearRampToValueAtTime(f,t0+t):o.frequency.setValueAtTime(f,t0));
+  [[0,0],[.03,.8],[.15,.7],[.19,.04],[.23,1],[.55,.9],[.97,.3],[1.02,0]].forEach(([t,g],i)=>i?e.gain.linearRampToValueAtTime(g,t0+t):e.gain.setValueAtTime(g,t0));
+  [[880,7,1.5],[1350,8,1.1],[2800,9,.6],[3700,10,.3]].forEach(([f,q,g])=>{const b=ac.createBiquadFilter(),a=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;a.gain.value=g;o.connect(b).connect(a).connect(e)});
+  e.connect(out);o.start(t0);v.start(t0);o.stop(t0+1.05);v.stop(t0+1.05)}catch(e){}};
 function backMan(c,x,y,h,ph,mv,lean=0){const s=h/320,w=mv?Math.sin(ph):0;c.save();c.translate(x,y);c.fillStyle='#0008';c.beginPath();c.ellipse(0,0,70*s,12*s,0,0,7);c.fill();c.scale(s,s);c.rotate(lean);
   const D=(a,dy)=>{c.save();c.translate(0,dy);a.forEach(([f,p])=>{c.fillStyle=f;c.fill(p)});c.restore()};D(HB.l,-Math.max(0,w)*26);D(HB.r,-Math.max(0,-w)*26);c.translate(0,mv?-Math.abs(Math.cos(ph))*7:0);
   for(const q of[-1,1]){const v=q*w*16;c.strokeStyle=q<0?'#f2b632':'#c98a1c';c.lineWidth=28;c.lineCap='round';c.beginPath();c.moveTo(q*50-1,-172);c.quadraticCurveTo(q*70,-134,q*62,-94+v);c.stroke();c.fillStyle='#eab58f';c.beginPath();c.arc(q*62,-84+v,13,0,7);c.fill()}
@@ -904,11 +911,12 @@ function q4(){
   let was=null; // 지금 서 있는 칸: 밟은 유리와 깨진 유리
   const bridge=()=>{L=gen();at0=0;was=null;step()};
   const step=()=>go(()=>{
-    const q=L[at0],o=mix(q.o),last=at0===6;let T=60,end=false;
-    panel(`유리 다리 ${at0+1} / 7칸`,q.q,'말풍선 속 그림을 보고 답이 적힌 유리를 밟아라. 틀린 유리는 깨진다. 제한 시간은 60초다.','<div class="tm"><i id="pw"></i></div>');
+    const q=L[at0],last=at0===6;let o;do o=mix(q.o);while(o.indexOf(q.o[0])===q.p);q.p=o.indexOf(q.o[0]); // 다시 건널 때는 답의 위치가 반드시 달라진다
+    let T=60,end=false;
+    panel(`유리 다리 ${at0+1} / 7칸`,q.q,'말풍선 속 그림을 보고 답이 적힌 유리를 밟아라. 틀린 유리는 깨지고, 출발점에서 다시 건너야 한다. 제한 시간은 60초다.','<div class="tm"><i id="pw"></i></div>');
     $('scene').innerHTML=`<div class="gb"><canvas></canvas><div class="gl">${o.map((x,i)=>{const a=gp(gcol(i)-.32,.05)[0],b=gp(gcol(i)+.32,.05)[0];return `<button style="left:${a/6}%;width:${(b-a)/6}%" aria-label="${i+1}번 유리: ${x}">${x}</button>`}).join('')}</div></div>`;
     const cvs=$('scene').querySelector('canvas'),c=cvs.getContext('2d'),bs=[...$('scene').querySelectorAll('.gl button')];
-    let hot=-1,cam=0,pd=-.9,pu=was?gcol(was.col):0,ph=0,mv=false,lean=0,act=null,good=-1,shake=0,solved=false;const gone=new Set(),bits=[],sparks=[];
+    let hot=-1,cam=0,pd=-.9,pu=was?gcol(was.col):0,ph=0,mv=false,lean=0,act=null,good=-1,shake=0,solved=false,fall=0;const gone=new Set(),bits=[],sparks=[];
     bs.forEach((b,i)=>{b.onpointerenter=b.onfocus=()=>hot=i;b.onpointerleave=b.onblur=()=>hot=-1});
     const quad=(i,d)=>{const u=gcol(i);return[gp(u-.31,d+.07),gp(u+.31,d+.07),gp(u+.31,d+.9),gp(u-.31,d+.9)]};
     const path=a=>{c.beginPath();a.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath()};
@@ -934,7 +942,8 @@ function q4(){
         for(let i=-1;i<7-at0;i++){const d=i-cam+1;if(d<-1.3)continue;const[x,y]=gp(u,d),h=120*gk(d);c.strokeStyle='#4c7e8b';c.lineWidth=7*gk(d);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h);c.stroke();if(d+1<=D){const[x2,y2]=gp(u,d+1),h2=120*gk(d+1);c.lineWidth=4*gk(d);c.beginPath();c.moveTo(x,y-h);c.quadraticCurveTo((x+x2)/2,(y+y2)/2-(h+h2)/2+18*gk(d),x2,y2-h2);c.stroke()}}}
       const mist=(y,a,v)=>{for(let i=0;i<5;i++){const x=((i*165+now*v)%820)-110,r2=c.createRadialGradient(x,0,4,x,0,140);r2.addColorStop(0,`rgba(170,205,212,${a})`);r2.addColorStop(1,'rgba(170,205,212,0)');c.save();c.translate(0,y);c.scale(1,.3);c.fillStyle=r2;c.fillRect(x-140,-140,280,280);c.restore()}};mist(492,.17,9);
       for(const k of sparks){c.globalAlpha=clamp(k.l*2,0,1);c.fillStyle='#fff';c.fillRect(k.x,k.y,3.5,3.5)}c.globalAlpha=1;
-      const[x,y]=gp(pu,pd-cam),h=218*gk(pd-cam);backMan(c,x,y,h,ph,mv,lean);mist(520,.2,-14);
+      const[x,y]=gp(pu,pd-cam),h=218*gk(pd-cam);if(!fall)backMan(c,x,y,h,ph,mv,lean);else{const f=Math.min(1,fall/.95);if(f<1){c.save();c.beginPath();c.rect(-20,-20,640,gp(0,was?-.1:-.38)[1]+20);c.clip();c.globalAlpha=f<.55?1:(1-f)/.45;backMan(c,x+Math.sin(f*9)*8,y+f*f*230,h*(1-f*.5),fall*26,true,Math.sin(f*7)*.35);c.restore()}
+        if(fall<1.25){c.save();c.translate(x<300?x+105:x-105,y-h*.72);c.rotate(-.12);const z=1+.25*Math.max(0,1-fall*6);c.scale(z,z);c.font='900 54px "IBM Plex Sans KR","Malgun Gothic",sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#0b1a1f';c.lineWidth=12;c.strokeText('아악!',0,0);c.fillStyle='#ffd166';c.fillText('아악!',0,0);c.restore()}}mist(520,.2,-14);
       bubbleArt(c,q,solved,x)};
     const walk=(a,b,t)=>a+(b-a)*(t*t*(3-2*t));
     loop((d,now)=>{shake=Math.max(0,shake-d);
@@ -945,8 +954,11 @@ function q4(){
       if(o[i]===q.o[0]){end=true;solved=true;good=i;bs.forEach(x=>x.disabled=true);sfx.ok();mv=true;
         act={t:0,f:t=>{if(t<1)pd=walk(-.9,.1,t),pu=walk(u0,u1,t);else if(!last){cam=walk(0,1,Math.min(1,(t-1)/.8));mv=false;if(t>1.8)act=null}else{pd=walk(.1,1.75,Math.min(1,(t-1)/1.7));pu=walk(u1,0,Math.min(1,(t-1)/1.7));cam=walk(0,1.25,Math.min(1,(t-1)/1.9));if(t>2.7)mv=false;if(t>2.95)act=null}}};
         more(q.w,()=>{was={col:i,gone};at0++;at0<7?step():study(3,clear)},last?'다리 건너기':'다음 칸')}
-      else{b.disabled=true;mv=true;let broke=false;
-        act={t:0,f:t=>{if(t<.4){pd=walk(-.9,-.3,t/.4);pu=walk(u0,u0+(u1-u0)*.7,t/.4)}else{if(!broke){broke=true;mv=false;smash(i);say('쨍그랑! 유리가 깨져 떨어졌다. 말풍선의 회로를 보고 식을 다시 세워 보자. V = I × R','bad');if(hurt())return}const e=Math.min(1,(t-.4)/.6);pd=walk(-.3,-.9,e);pu=walk(u0+(u1-u0)*.7,u0,e);lean=Math.sin(e*Math.PI)*-.13*(Math.sign(u1-u0)||1);if(e>=1){lean=0;act=null}}}}}});
+      else{bs.forEach(x=>x.disabled=true);mv=true;let broke=false; // 유리 위에 올라선 뒤 깨져서 떨어지고, 첫 칸부터 다시 건넌다
+        act={t:0,f:t=>{if(t<.75){pd=walk(-.9,.1,t/.75);pu=walk(u0,u1,t/.75);return}
+          if(!broke){broke=true;mv=false;smash(i);scream();say('쨍그랑! 유리가 깨졌다.','bad')}
+          fall=t-.74;if(t<2.3)return;
+          act=null;end=true;at0=0;was=null;if(hurt())return;step();say('출발점으로 돌아왔다. 답의 위치가 바뀌었으니 다시 계산해 보자.<br>힌트: V = IR','bad')}}}});
     key=e=>{const i='123'.indexOf(e.key);if(i>=0)bs[i].click()};
     draw(0)});
   dial(0);
