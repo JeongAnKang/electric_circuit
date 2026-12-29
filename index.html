@@ -224,7 +224,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
 @media(max-width:899px){.quiz #left{position:static}}
 .ck{list-style:none;margin:0;padding:10px 12px;background:#fff;border-radius:6px;box-shadow:inset 0 0 0 2px #e6d3a6;font-size:15px;font-weight:600;position:relative;overflow:hidden}.ck li{display:flex;gap:8px;align-items:center}.ck li+li{margin-top:5px}
 .ck svg{width:20px;height:20px;flex:none;fill:none;stroke:#8a9a94;stroke-width:2}.ck .y{color:#0a6b76}.ck .y svg{stroke:#0a6b76;stroke-width:2.6}
-.fx{display:inline-flex;align-items:center;gap:.35em;font:400 25px/1.15 "Cambria Math",Cambria,"Times New Roman",serif;vertical-align:middle}.fr{display:inline-flex;flex-direction:column;text-align:center}.fr i{padding:0 .3em 2px}.fr i+i{border-top:2px solid currentColor;padding-top:3px}
+.fx{display:inline-flex;align-items:center;gap:.35em;font:400 25px/1.15 "Cambria Math",Cambria,"Times New Roman",serif;vertical-align:middle}.fr{display:inline-flex;flex-direction:column;text-align:center}.fr i{padding:0 .3em 2px}.fr i+i{border-top:2px solid currentColor;padding-top:3px}.hx{display:flex;flex-wrap:wrap;font-size:21px;margin:6px 0 8px}.fr>span{padding:0 .25em 2px}.fr>b+span{border-top:2px solid currentColor;padding-top:3px}.sl{position:absolute;left:-9999px}
 /* 완료한 회로 비교 */
 #done{margin:14px 10px 0;background:#0b1a1f;box-shadow:inset 0 0 0 2px #2f6270;border-radius:8px;padding:10px 12px;color:var(--ink)}
 #done b{display:block;font-size:15px;margin-bottom:6px}
@@ -582,6 +582,7 @@ const picBar=(p,r,e)=>ok=>{const sx=r?430:-10,q=p?1:-1,near=r?1:0,ends=k=>[0,1,2
    ${ok?ends(0)+ends(1):qMark(e?374:146,120)}<text x="${e?374:146}" y="190" font-size="18" text-anchor="middle" fill="#ffd166">${LR(e)} 끝</text>`)};
 /* 검전기: f가 참이면 금속박, 거짓이면 금속판을 묻는다. 대전체는 (+) */
 const picScope=f=>ok=>picWrap('110 30 380 370','검전기의 금속판에 (+)대전체를 가까이 한 그림',scope().replace('<g id="l1">','<g transform="rotate(34 300 258)">').replace('<g id="l2">','<g transform="rotate(-34 300 258)">').replace('<g id="es"></g>','')+rod('',300,76,'#ff8d80','(+)대전체')+(ok?[250,283,317,350].map(x=>chg(x,121,-1)).join('')+[[270,298],[252,324],[330,298],[348,324]].map(a=>chg(...a,1)).join(''):f?`<path d="M356 330L372 334" stroke="#ffd166" stroke-width="3"/>`+qMark(386,338):qMark(300,121))+`<text x="${f?382:410}" y="${f?308:152}" font-size="19" text-anchor="middle" fill="#ffd166">${f?'금속박':'금속판'}</text>`);
+const frac=(a,b)=>`<span class="fr"><span>${a}</span><b class="sl">/</b><span>${b}</span></span>`,fx=t=>`<div class="fx hx">${t}</div>`; // 힌트에 쓰는 분수꼴 식
 const GEN=[[
  ()=>{const p=yn();if(yn())return{q:`전하를 띠지 않던 물체 A와 B를 마찰했더니 A가 ${pm(p)}전하를 띠었다. B는 어떤 전하를 띨까?`,a:sg(!p),h:SG+'마찰한 두 물체는 서로 다른 종류의 전하를 띤다.'};
    return{q:`전하를 띠지 않던 물체 A와 B를 마찰했더니 A가 전자를 ${p?'얻었다':'잃었다'}. B는 어떤 전하를 띨까?`,a:sg(p),h:SG+`A가 ${p?'얻은 전자는 어디에서 왔을까':'잃은 전자는 어디로 갔을까'}?`}},
@@ -597,7 +598,7 @@ const GEN=[[
  ()=>{const n=2+R(3),v=pick([1.5,2,3,4,5]);return{q:`똑같은 전구 ${n}개를 직렬로 잇고 ${num(n*v)} V 전원에 연결했다. 전구 하나에 걸리는 전압은 몇 V일까?`,n:v,u:'V',h:`똑같은 전구이므로 전압이 똑같이 나뉜다. ${num(n*v)} ÷ ${n}`}},
  ()=>{const[a,b,c]=mix([1,2,3,4,5,6]);return yn()?{q:`멀티탭에 병렬로 연결된 세 전기 기구에 각각 ${a} A, ${b} A, ${c} A의 전류가 흐른다. 멀티탭 전선에 흐르는 전체 전류는 몇 A일까?`,n:a+b+c,u:'A',h:`전체 전류는 각 갈래 전류의 합이다. ${a} + ${b} + ${c}`}:{q:`병렬로 연결된 두 전기 기구 A와 B에 흐르는 전체 전류가 ${a+b} A이다. A에 ${a} A가 흐른다면 B에는 몇 A가 흐를까?`,n:b,u:'A',h:`전체 전류는 각 갈래 전류의 합이다. ${a+b} − ${a}`}},
  ()=>{const r=pick([15,20,25,30,40,50]),m=pick([100,200,300,400]);return{q:`니크롬선에 연결한 전압계가 ${num(r*m/1000)} V, 전류계가 ${m} mA를 가리킨다. 니크롬선의 저항은 몇 Ω일까?`,n:r,u:'Ω',h:`${m} mA = ${m/1000} A, 저항 = ${num(r*m/1000)} ÷ ${m/1000}`}}],[
- ()=>{const r=pick([10,20,30,40]),i=pick([.1,.2,.3]),k=pick([.4,.5,.6]);return{q:`어떤 저항에 ${num(r*i)} V를 걸면 ${i} A가 흐른다. 이 저항에 ${k} A가 흐르게 하려면 몇 V를 걸어야 할까?`,n:Math.round(r*k),u:'V',h:`저항은 ${num(r*i)} ÷ ${i} = ${r} Ω으로 일정하다. 전압 = ${k} × ${r}`}},
+ ()=>{const r=pick([10,20,30,40]),i=pick([.1,.2,.3]),k=pick([.4,.5,.6]);return{q:`어떤 저항에 ${num(r*i)} V를 걸면 ${i} A가 흐른다. 이 저항에 ${k} A가 흐르게 하려면 몇 V를 걸어야 할까?`,n:Math.round(r*k),u:'V',h:`먼저 저항을 구해라.${fx(`<i>R</i> = ${frac('<i>V</i>','<i>I</i>')} = ${frac(num(r*i)+' V',i+' A')} = ${r} Ω`)}전압을 구해라.${fx(`<i>V</i> = <i>IR</i> = ${k} A × ${r} Ω = ?`)}`}},
  ()=>{const k=pick([3,5,6]),K={3:'삼',5:'오',6:'육'}[k];return yn()?{q:`전압이 일정할 때 저항을 ${k}배로 키우면 전류는 처음의 몇 배가 될까? 분수로 입력하자.`,a:[`1/${k}`,`1/${k}배`,`${k}분의1`,`${k}분의1배`,`${K}분의일`,`${K}분의일배`],h:'저항이 2배일 때 전류는 1/2배였다. 1/2처럼 입력하면 된다.'}:{q:`전압이 일정할 때 저항을 처음의 1/${k}로 줄이면 전류는 처음의 몇 배가 될까?`,n:k,u:'배',h:'저항이 1/2배가 되면 전류는 2배가 된다.'}},
  ()=>{const r=pick([10,15,20,30]),v=pick([3,6]),k=pick([2,3]);return{q:`${r} Ω인 저항에 걸린 전압을 ${v} V에서 ${v*k} V로 높였다. 이제 이 저항의 크기는 몇 Ω일까?`,n:r,u:'Ω',h:'전압을 바꾸면 전류가 달라진다. 저항도 달라질까?'}},
  ()=>{const r=pick([2,3,4,5]),l=pick([2,3,4]),i=pick([.2,.5,1,2]),v=num(r*l*i);return{q:`길이 1 m인 니크롬선의 저항이 ${r} Ω이다. 재질과 굵기가 같은 길이 ${l} m의 니크롬선에 ${v} V를 걸면 몇 A가 흐를까?`,n:i,u:'A',h:`길이가 ${l}배이므로 저항은 ${r*l} Ω이다. 전류 = ${v} ÷ ${r*l}`}}],[
@@ -625,7 +626,7 @@ function study(i,next,reveal){ // reveal: 결과 문제를 맞힌 뒤 실험 장
     $('re').onclick=()=>{sfx.tap();read()};$('ai').focus();
     $('af').onsubmit=e=>{e.preventDefault();const t=$('ai').value;if(!t.trim())return say('정답을 입력하자.');
       if(right(d,t)){sfx.ok();if(d.pic)$('qp').innerHTML=d.pic(true);$('ai').disabled=true;$('af').querySelector('button').disabled=true;$('re').hidden=true;more('정답이다!',()=>{$('play').classList.remove('quiz');next()},i<ST[cur].length-1?'다음 미션':'전기 되살리기')}
-      else{sfx.no();if(!bad++){err++;S.miss[cur]=(S.miss[cur]||0)+1;save()}say(`아직 아니다. 힌트: ${d.h||'첫소리는 '+cho(d.a[0])}<br>‘정리 다시 보기’를 눌러 원리를 확인해도 된다.`,'bad');$('ai').select()}}};
+      else{sfx.no();if(!bad++){err++;S.miss[cur]=(S.miss[cur]||0)+1;save()}say(`아니다.<br>힌트: ${d.h||'첫소리는 '+cho(d.a[0])}${/<\/div>$/.test(d.h||'')?'':'<br>'}‘정리 다시 보기’를 눌러 원리를 확인해도 된다.`,'bad');$('ai').select()}}};
   result()}
 const wrap=(t,i,next)=>more(t,()=>study(i,next),'결과 정리하기');
 $('back').onclick=()=>modal('<h2>방에서 나갈까?</h2><p>이 방의 진행은 처음부터 다시 해야 한다.</p>',[['계속 도전',()=>{}],['나가기',hub]]);
@@ -889,7 +890,7 @@ function q4(){
     $('vv').oninput=e=>{V=+e.target.value;upd()};$('rr').oninput=e=>{Rr=+e.target.value;upd()};upd();
     g('el').innerHTML='<circle r="7" fill="#5fe3ff"/>'.repeat(12);const L=960;let ph=0;
     loop(d=>{ph=(ph+d*V/Rr*260)%L;[...g('el').children].forEach((c,i)=>{let u=(ph+i*80)%L,x,y;/* 전지 위쪽이 (+): 전자는 아래로 나와 시계 반대 방향 */if(u<210)x=60,y=80+u;else if(u<480)x=60+u-210,y=290;else if(u<690)x=330,y=290-(u-480);else x=330-(u-690),y=80;c.setAttribute('cx',x);c.setAttribute('cy',y)})});
-    $('fire').onclick=()=>{if(busy)return;const I=V/Rr;g('it').textContent=fm(I)+' A';g('bm').setAttribute('stroke-width',clamp(I*40,3,30));sfx.zap();if(Math.abs(I-q.T)<1e-6){busy=true;$('fire').disabled=$('vv').disabled=$('rr').disabled=true;g('lk').setAttribute('fill','#ff6a5c');sfx.ok();wrap(`V = IR = ${q.T} A × ${Rr} Ω = ${V} V<br>자물쇠가 녹았다.`,k,()=>k<2?dial(k+1):bridge())}else{say(`${V} V ÷ ${Rr} Ω = ${fm(I)} A. 전류가 너무 ${I<q.T?'약하다':'세다'}.`,'bad');hurt()}}});
+    $('fire').onclick=()=>{if(busy)return;const I=V/Rr;g('it').textContent=fm(I)+' A';g('bm').setAttribute('stroke-width',clamp(I*40,3,30));sfx.zap();if(Math.abs(I-q.T)<1e-6){busy=true;$('fire').disabled=$('vv').disabled=$('rr').disabled=true;g('lk').setAttribute('fill','#ff6a5c');sfx.ok();wrap(q.fix==='V'?`V = IR 이므로${fx(`<i>R</i> = ${frac('<i>V</i>','<i>I</i>')} = ${frac(V+' V',q.T+' A')} = ${Rr} Ω`)}자물쇠가 녹았다.`:`V = IR = ${q.T} A × ${Rr} Ω = ${V} V<br>자물쇠가 녹았다.`,k,()=>k<2?dial(k+1):bridge())}else{say(`${V} V ÷ ${Rr} Ω = ${fm(I)} A. 전류가 너무 ${I<q.T?'약하다':'세다'}.`,'bad');hurt()}}});
   const gen=()=>{const r1=pick([10,15,20,30]),i1=pick([.2,.3,.4,.5]),r2=pick([20,30,40]),i2=pick([100,200,300,500]),r3=pick([10,15,20]),i3=pick([.2,.4,.6]);const a=pick([2,4,6,8]),b=a+pick([2,4]),i4=pick([.5,1]);const v5=pick([6,9,12]);
     return[
      {q:`저항 ${r1} Ω에 ${fm(r1*i1)} V를 걸면 전류는?`,o:[fm(i1)+' A',fm(i1*10)+' A',fm(i1+.1)+' A'],c:{V:fm(r1*i1)+' V',R:[r1+' Ω'],A:'?'},w:`I = V ÷ R = ${fm(r1*i1)} ÷ ${r1} = ${fm(i1)} A`},
