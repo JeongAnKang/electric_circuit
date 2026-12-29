@@ -661,9 +661,21 @@ function q1(){
 }
 
 /* ═════ 2. 검전기 금고 ═════ */
-function scope(s0,opts){ // 검전기 그림
-  return `<path d="M200 190H400L436 372H164Z" fill="#fff1d81c" stroke="#fff1d8" stroke-width="4"/><rect x="284" y="178" width="32" height="26" rx="4" fill="#7a4a35"/><rect x="295" y="128" width="10" height="130" fill="#d9c4ac"/><ellipse cx="300" cy="124" rx="76" ry="14" fill="#d9c4ac"/><ellipse cx="300" cy="120" rx="76" ry="12" fill="#f3e3cc"/>
-  <g id="l1"><rect x="291" y="256" width="9" height="92" rx="4" fill="#e79a4b"/></g><g id="l2"><rect x="300" y="256" width="9" height="92" rx="4" fill="#f0b46d"/></g><g id="es"></g>`}
+function scope(){ // 검전기 그림: 고무마개를 끼운 유리병 속에 금속 막대와 금속박
+  const J='M264 184V205C264 236 178 228 172 282V350Q172 382 204 382H396Q428 382 428 350V282C422 228 336 236 336 205V184Z';
+  return `<defs><linearGradient id="gA" x1="172" x2="428" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d9f4f7" stop-opacity=".62"/><stop offset=".09" stop-color="#a9dbe2" stop-opacity=".2"/><stop offset=".5" stop-color="#a9dbe2" stop-opacity=".07"/><stop offset=".9" stop-color="#a9dbe2" stop-opacity=".2"/><stop offset="1" stop-color="#d9f4f7" stop-opacity=".55"/></linearGradient>
+   <linearGradient id="gB" x1="0" x2="0" y1="230" y2="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+   <linearGradient id="gC" x1="262" x2="338" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6b3b2a"/><stop offset=".35" stop-color="#a8664a"/><stop offset="1" stop-color="#5a2f21"/></linearGradient>
+   <linearGradient id="gM" x1="294" x2="306" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a98f74"/><stop offset=".4" stop-color="#fff0d8"/><stop offset="1" stop-color="#9c8268"/></linearGradient></defs>
+  <path d="M0 370H600V400H0Z" fill="#1f3f49"/><path d="M0 370H600V374H0Z" fill="#2f6270"/><ellipse cx="312" cy="385" rx="158" ry="10" fill="#04090b" opacity=".55"/><ellipse cx="300" cy="384" rx="92" ry="5" fill="#cdf3f8" opacity=".22"/>
+  <path d="${J}" fill="url(#gA)"/><ellipse cx="300" cy="368" rx="112" ry="9" fill="#d9f4f7" opacity=".16"/>
+  <rect x="294" y="128" width="12" height="132" fill="url(#gM)"/><path d="M262 160H338L331 202H269Z" fill="url(#gC)"/><ellipse cx="300" cy="160" rx="38" ry="6" fill="#bd7a5b"/><rect x="294" y="128" width="12" height="33" fill="url(#gM)"/>
+  <ellipse cx="300" cy="126" rx="76" ry="13" fill="#b89d80"/><ellipse cx="300" cy="120" rx="76" ry="12" fill="#f3e3cc"/><path d="M236 118Q262 111 300 111" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <g id="l1"><rect x="291" y="256" width="9" height="92" rx="4" fill="#e79a4b"/></g><g id="l2"><rect x="300" y="256" width="9" height="92" rx="4" fill="#f0b46d"/></g><rect x="291" y="250" width="18" height="12" rx="2" fill="#b89d80"/>
+  <path d="${J}" fill="none" stroke="#d9f4f7" stroke-width="5" stroke-linejoin="round" opacity=".85"/><path d="M273 208C272 246 188 240 182 286V348Q182 372 206 372H394Q418 372 418 348V286C412 240 328 246 327 208" fill="none" stroke="#d9f4f7" stroke-width="1.6" opacity=".45"/>
+  <rect x="256" y="178" width="88" height="11" rx="5.5" fill="#d9f4f7" fill-opacity=".5" stroke="#eefcff" stroke-width="2.5"/>
+  <path d="M196 292C198 266 226 256 244 249" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M191 312V346" stroke="url(#gB)" stroke-width="9" stroke-linecap="round"/><path d="M386 262Q403 272 405 292V318Q392 312 384 314Z" fill="#fff" opacity=".2"/><path d="M405 330V346" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+  <g id="es"></g>`}
 const leaf=(s,a)=>{s.querySelector('#l1').setAttribute('transform',`rotate(${a} 300 258)`);s.querySelector('#l2').setAttribute('transform',`rotate(${-a} 300 258)`)};
 const rod=(id,x,y,c,t)=>`<g id="${id}" transform="translate(${x} ${y})"><rect x="-70" y="-16" width="140" height="32" rx="16" fill="${c}"/><rect x="-58" y="-11" width="116" height="7" rx="3" fill="#fff5"/><text y="8" font-size="22" text-anchor="middle" fill="#0b1a1f">${t}</text></g>`;
 function q2(){
@@ -674,7 +686,7 @@ function q2(){
     const mv=()=>{p=[clamp(p[0],72,528),clamp(p[1],20,380)];if(p[1]>86&&Math.abs(p[0]-300)<150)p[1]=86};
     s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);on=true;s.onpointermove(e)};s.onpointermove=e=>{if(on&&!end){p=at(s,e);mv();upd()}};s.onpointerup=()=>on=false;
     key=e=>{const m={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]}[e.key];if(m&&!end){e.preventDefault();p=[p[0]+m[0],p[1]+m[1]];mv();upd()}};
-    loop(d=>{if(end)return;T=upd()>.7?T+d:0;if(T>.7){end=true;sfx.zap();study(0,st2,()=>{s.querySelector('#es').innerHTML=[250,283,317,350].map(x=>chg(x,121,1)).join('')+[[262,322],[250,346],[338,322],[350,346]].map(a=>chg(...a,-1)).join('')})}})});
+    loop(d=>{if(end)return;T=upd()>.7?T+d:0;if(T>.7){end=true;sfx.zap();study(0,st2,()=>{s.querySelector('#es').innerHTML=[250,283,317,350].map(x=>chg(x,121,1)).join('')+[[268,297],[250,323],[332,297],[350,323]].map(a=>chg(...a,-1)).join('')})}})});
   const st2=()=>go(()=>{
     panel('2 / 3 단계','캔을 굴려 스위치를 눌러라','대전된 막대를 알루미늄 캔에 가까이 하면 캔이 끌려온다. 막대가 캔에 닿지 않게 조심하며 노란 발판 위에 1초 동안 세워 두자.','<div class="tm"><i id="pw" style="width:0"></i></div>');
     const s=svg(`<path d="M0 316H600V400H0Z" fill="#1f3f49"/><path d="M0 316H600V326H0Z" fill="#2f6270"/><rect x="436" y="306" width="110" height="14" rx="4" fill="#ffd166"/><text x="491" y="356" font-size="20" text-anchor="middle" fill="#ffd166">발판</text>
