@@ -225,7 +225,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
 .ck{list-style:none;margin:0;padding:10px 12px;background:#fff;border-radius:6px;box-shadow:inset 0 0 0 2px #e6d3a6;font-size:15px;font-weight:600;position:relative;overflow:hidden}.ck li{display:flex;gap:8px;align-items:center}.ck li+li{margin-top:5px}
 .ck svg{width:20px;height:20px;flex:none;fill:none;stroke:#8a9a94;stroke-width:2}.ck .y{color:#0a6b76}.ck .y svg{stroke:#0a6b76;stroke-width:2.6}
 .fx{display:inline-flex;align-items:center;gap:.35em;font:400 25px/1.15 "Cambria Math",Cambria,"Times New Roman",serif;vertical-align:middle}.fr{display:inline-flex;flex-direction:column;text-align:center}.fr i{padding:0 .3em 2px}.fr i+i{border-top:2px solid currentColor;padding-top:3px}.hx{display:flex;flex-wrap:wrap;font-size:21px;margin:6px 0 8px}.fr>span{padding:0 .25em 2px}.fr>b+span{border-top:2px solid currentColor;padding-top:3px}.sl{position:absolute;left:-9999px}
-.mt{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:10px;background:#0b1a1f}.mt button{min-height:60px;margin:0;font-size:19px;width:100%}.mt .alt{background:#1f3f49;color:#fff6e0;box-shadow:none}
+.mt{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:10px;background:#0b1a1f}.mt button{min-height:60px;margin:0;font-size:19px;width:100%}.tired{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;background:#04090be6;color:#fff6e0;animation:bigin .5s cubic-bezier(.3,1.5,.5,1)}.tired p{margin:0;font-size:clamp(19px,3.2vw,32px);line-height:1.4;font-weight:700}.tired b{color:#ffd166}.tired .go{margin:4px 0 0;font-size:22px;min-height:60px;padding:0 34px}@keyframes bigin{from{opacity:0;transform:scale(.8)}}.mt .now{animation:now .6s infinite alternate}@keyframes now{to{background:#ffd166;transform:scale(1.03)}}.mt .alt{background:#1f3f49;color:#fff6e0;box-shadow:none}
 /* 완료한 회로 비교 */
 #done{margin:14px 10px 0;background:#0b1a1f;box-shadow:inset 0 0 0 2px #2f6270;border-radius:8px;padding:10px 12px;color:var(--ink)}
 #done b{display:block;font-size:15px;margin-bottom:6px}
@@ -562,7 +562,7 @@ const ST=[[
   t:'한 번 뒤집으면 반대, 두 번 뒤집으면 그대로',s:['전류와 자기장 중 <b>하나만</b> 반대로 바꾸면 힘의 방향은 <b>반대</b>가 된다.','전류와 자기장을 <b>둘 다</b> 반대로 바꾸면 힘의 방향은 <b>그대로</b>다.','방향을 뒤집은 횟수가 홀수면 반대, 짝수면 그대로라고 기억하면 된다.']},
  {r:'세 번의 실험에서 힘의 방향을 정한 것은?',o:['전류의 방향과 자기장의 방향','전류의 세기와 도선의 굵기','자석의 무게와 크기'],w:'세기는 힘의 크기를, 방향은 힘의 방향을 정한다.',
   t:'힘의 크기는 세기와 각도가 정한다',s:['도선이 받는 힘의 크기는 <b>전류의 세기</b>와 <b>자기장의 세기</b>에 각각 비례한다.','전류와 자기장의 방향이 <b>수직</b>일 때 힘이 가장 크다.','수직에서 벗어날수록 힘이 작아지고, <b>나란하면</b> 힘을 받지 않는다.']},
- {r:'코일이 도는 동안 전류의 방향을 한 번도 바꾸지 않으면?',o:['세로선 근처에서 흔들리다 멈춘다','점점 더 빨리 돈다','같은 빠르기로 계속 돈다'],w:'세로선을 지나면 힘이 회전을 막는 쪽으로 작용해 되돌아온다.',
+ {r:'코일이 도는 동안 전류의 방향을 한 번도 바꾸지 않으면?',o:['세로 위치 근처에서 흔들리다 멈춘다','점점 더 빨리 돈다','같은 빠르기로 계속 돈다'],w:'세로 위치를 지나면 힘이 회전을 막는 쪽으로 작용해 되돌아온다.',
   t:'전동기는 힘의 방향을 계속 맞춰 주는 장치이다',s:['코일의 양쪽은 전류의 방향이 서로 반대라서 <b>반대 방향의 힘</b>을 받아 회전한다.','<b>정류자</b>가 반 바퀴마다 코일의 전류 방향을 바꿔 한 방향으로 계속 돌게 한다.','전류가 셀수록, 자석이 셀수록 빨리 돈다. 전원의 극이나 자석의 극 중 <b>하나만 바꾸면 회전 방향이 반대</b>가 되고, 둘 다 바꾸면 그대로다.']}]];
 const CW=['시계방향','시계','시계쪽'],UPW=['위','위쪽','윗쪽','위편'],DNW=['아래','아래쪽','밑','밑쪽','아랫쪽'];
 const ATT=['인력','끌어당기는힘','끌어당긴다','당기는힘'],REP=['척력','밀어내는힘','밀어낸다','미는힘'];
@@ -1046,7 +1046,7 @@ function q6(){
   /* 전동기: 회전축은 앞뒤 방향, 자기장은 왼쪽(N)에서 오른쪽(S). th는 코일이 수평에서 돈 각도, 돌림힘은 전류 방향×cos(th)에 비례한다.
      전류를 그대로 두면 세로 위치를 중심으로 진동하고, 세로로 설 때마다 바꾸면 한 방향으로 계속 돈다 */
   const motor=()=>go(()=>{
-    let th=0,w=0,dir=1,H=0,on=false,auto=false,end=false,osc=false,run0=0,sg=0,ph=0;const GOAL=50,A=84,Z=72,CX=240,CY=176,BX=211,BY=228; // BX, BY: 정류자가 보이는 자리
+    let th=0,w=0,dir=1,H=0,on=false,auto=false,end=false,osc=false,run0=0,sg=0,ph=0,pow=false,fit=9,top=false,away=0;const GOAL=50,A=84,Z=72,CX=240,CY=176,BX=211,BY=228; // BX, BY: 정류자가 보이는 자리
    
     panel('마지막 단계','네가 정류자다!','코일이 N극과 S극 사이에 수평으로 놓여 있다. 시작을 누르면 코일이 힘을 받아 돈다. 코일이 <b>세로로 설 때마다</b> 전류의 방향을 바꿔 계속 한 방향으로 돌려라. 제때 바꾸지 못하면 코일은 진동하기만 하고 승강기는 올라가지 않는다. 스페이스 키도 된다.','<p id="tip"></p>');
     const pj=(x,y,z)=>{const k=1/(1-z/430);return[CX+x*k-z*.2*k,CY-y*k+z*.36*k]},P2=(...a)=>'M'+a.map(v=>pj(...v).map(n=>n.toFixed(1)).join(' ')).join('L'),poly=(f,...a)=>`<path d="${P2(...a)}Z" fill="${f}"/>`;
@@ -1057,15 +1057,24 @@ function q6(){
       ${[-1,1].map(q=>{const a=pj(q*192,-58,-Z),b=pj(q*114,-58,Z);return `<ellipse cx="${(a[0]+b[0])/2}" cy="${b[1]+4}" rx="62" ry="13" fill="#04090b" opacity=".5"/>`}).join('')}
       ${[-34,0,34].map(y=>{const[x,Y]=pj(-104,y,-Z),[X]=pj(104,y,-Z);return `<path d="M${x} ${Y}H${X-8}" stroke="#fff1d8" stroke-width="2" stroke-dasharray="7 6" opacity=".45"/><path d="M${X} ${Y}l-11 -5v10z" fill="#fff1d8" opacity=".55"/>`}).join('')}
       ${mag(-1)+mag(1)}<g id="co"></g>
-      <g fill="none" stroke="#c77a2e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M${BX-38} ${BY}H112V374H${BX-38}"/><path d="M${BX+38} ${BY}H310V374H${BX+38}"/></g><path d="M${BX-46} ${BY-9}h16v18h-16zM${BX+30} ${BY-9}h16v18h-16z" fill="#4a5459" stroke="#93a5a8" stroke-width="2"/>
+      <g fill="none" stroke="#c77a2e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M${BX-38} ${BY}H112V286M112 330V374H${BX-38}"/><path d="M${BX+38} ${BY}H310V374H${BX+38}"/></g><path d="M${BX-46} ${BY-9}h16v18h-16zM${BX+30} ${BY-9}h16v18h-16z" fill="#4a5459" stroke="#93a5a8" stroke-width="2"/>
       <g transform="translate(${BX} 374)"><g id="bt" style="transition:transform .18s"><rect x="-38" y="-16" width="70" height="32" rx="5" fill="#f3e3cc"/><path d="M4 -16H27a5 5 0 0 1 5 5V11a5 5 0 0 1 -5 5H4Z" fill="#e0342f"/><rect x="32" y="-7" width="7" height="14" fill="#c7cdd1"/><path d="M-28 0H-12" stroke="#0b1a1f" stroke-width="5"/><path d="M10 0H26M18 -8V8" stroke="#fff" stroke-width="5"/></g></g>
-      <g id="chip"></g>
+      <g id="sw"></g><g id="chip"></g>
       <rect x="484" y="14" width="106" height="372" fill="#0b1a1f"/><path d="M537 14V386" stroke="#1f3f49" stroke-width="6"/><rect x="484" y="14" width="106" height="12" fill="#ffd166"/><g id="lf"><path d="M537 -400V0" stroke="#fff1d8" stroke-width="4"/><rect x="496" width="82" height="98" rx="4" fill="#2f6270"/><rect x="502" y="6" width="70" height="86" fill="#ffd166"/>${kidIn(512,16,50,'#3a8fb0',S.num)}</g>`);
     $('scene').insertAdjacentHTML('beforeend','<div class="mt"><button id="st0" class="go">시작</button><button class="go" id="fire" disabled>전류 방향 바꾸기</button></div>');
     const reset=()=>{th=w=H=sg=run0=0;dir=1;osc=false};
-    const begin=()=>{if(end||paused())return;sfx.zap();reset();on=true;$('st0').textContent='처음부터';$('st0').className='alt';$('fire').disabled=false};
+    const begin=()=>{if(end||paused())return;sfx.zap();reset();on=pow=true;$('st0').textContent='처음부터';$('st0').className='alt';$('fire').disabled=false};
     const flip=()=>{if(!on||end||paused())return;dir=-dir;sfx.tap();if(Math.abs(Math.cos(th))<.08&&Math.abs(w)<.2)w=.35}; // 세로로 멈춰 버렸을 때는 살짝 밀어 준다
-    $('st0').onclick=begin;$('fire').onclick=flip;key=e=>{if(e.code==='Space'&&e.target!==$('fire')&&e.target!==$('st0')){e.preventDefault();if(!e.repeat)on?flip():begin()}};
+    let press=()=>on?flip():begin();$('st0').onclick=begin;$('fire').onclick=flip;key=e=>{if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)press()}};
+    /* 손으로 꼭대기까지 올린 뒤: 정류자를 달고 전류만 켜고 끈다 */
+    const tired=()=>{on=pow=false;away=1;$('fire').disabled=$('st0').disabled=true;$('tip').textContent='꼭대기 도착!';sfx.win();press=()=>{};
+      $('scene').insertAdjacentHTML('beforeend','<div class="tired" id="big"><p>전지를 계속 바꾸어 주느라 힘들다!</p><p><b>자동으로 바꾸어 주는 장치,<br>정류자를 달아 주자.</b></p><button class="go" id="add">정류자 달기</button></div>');$('add').onclick=attach;$('add').focus({preventScroll:true})};
+    const attach=()=>{sfx.ok();$('big').remove();reset();auto=true;away=0;fit=0;H=GOAL;
+      panel('마지막 단계','정류자를 달았다!','정류자는 <b>둘로 갈라진 금속 고리</b>이다. 코일이 반 바퀴 돌 때마다 고리에 닿는 브러시가 서로 바뀌어, 전지를 그대로 두어도 코일에 흐르는 전류의 방향이 저절로 바뀐다. 시작을 눌러 전류를 켜고, 승강기가 꼭대기에 닿으면 전류를 끊어라.','<p id="tip"></p>');
+      const a=$('st0'),b=$('fire');a.className=b.className='go';a.textContent='시작 (전류 켜기)';b.textContent='전류 끊기';a.disabled=false;b.disabled=true;$('scene').querySelector('.mt').style.gridTemplateColumns='1fr 1fr';
+      const cut=()=>{if(!pow||paused())return;pow=false;sfx.tap();b.disabled=true;b.classList.remove('now');if(top){end=true;$('tip').textContent='';sfx.win();later(()=>wrap('승강기가 꼭대기에 멈췄다! 정류자가 반 바퀴마다 전류의 방향을 저절로 바꾸어 전동기가 한 방향으로 계속 돌았다. 선풍기와 세탁기, 전기 자동차가 이렇게 움직인다.',3,clear),1300)}else a.disabled=false};
+      const start=()=>{if(pow||end||fit<1||paused())return;on=pow=true;sfx.zap();if(Math.abs(Math.cos(th))<.08)w+=.4;a.disabled=true;b.disabled=false};
+      a.onclick=start;b.onclick=cut;press=()=>pow?cut():start()};
     const T3=(pts,c,wd)=>{const d=P2(...pts);return [[c[0],wd+5],[c[1],wd],[c[2],wd*.4]].map(([k,n],i)=>`<path d="${d}" stroke="${k}" stroke-width="${n}"${i>1?' transform="translate(-1.5 -2)"':''}/>`).join('')},CA=['#6b4a08','#f2b632','#ffe9ad'],CC=['#5c2a0c','#d07a2c','#ffc48a'];
     const draw=()=>{const c=Math.cos(th),n=Math.sin(th),a=[A*c,A*n],b=[-A*c,-A*n],q=.14,R1=auto?108:96,R2=auto?108:120,o=dir>0;
       /* 도선의 차례: 정류자 → 노란 변(앞→뒤) → 뒤쪽 → 주황 변(뒤→앞) → 정류자. 전류가 화면 앞으로 나오면 노란 변은 위로 힘을 받는다 */
@@ -1074,15 +1083,18 @@ function q6(){
       const arrows=(L,out)=>[[1,2],[2,3]].map(([i,j])=>{const u=((ph%1)+1)%1,m=1;return Array.from({length:m},(_,t)=>{const f=((t+(out?1-u:u))/m),e=.12+.76*f,p=k=>pj(...L[i].map((v,x)=>v+(L[j][x]-v)*k)),[x,y]=p(e),[X,Y]=p(e+.02*(out?-1:1)),g=Math.atan2(Y-y,X-x)*180/Math.PI;return Math.hypot(X-x,Y-y)<.02?'':`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g.toFixed(1)})" d="M11 0L-7 -9V9Z" fill="#0b1a1f" stroke="#fff6e0" stroke-width="2"/>`}).join('')}).join('');
       const force=(v,u)=>{const[x,y]=pj(v[0],v[1],0),r=u?-1:1;return `<path d="M${x} ${y+r*16}V${y+r*46}" stroke="#0b1a1f" stroke-width="13"/><path d="M${x} ${y+r*66}l-15 ${-r*22}h30z" fill="#5fe3ff" stroke="#0b1a1f" stroke-width="3"/><path d="M${x} ${y+r*16}V${y+r*48}" stroke="#5fe3ff" stroke-width="8"/>`};
       const ring=z=>{const[x,y]=pj(0,0,z);return `<ellipse cx="${x}" cy="${y}" rx="23" ry="23" stroke="#5c3a08" stroke-width="13"/><ellipse cx="${x}" cy="${y}" rx="23" ry="23" stroke="#d9a441" stroke-width="8"/>`};
-      const[rx,ry]=pj(0,0,R1),half=(t,k)=>{const f=v=>`${(rx+24*Math.cos(v)).toFixed(1)} ${(ry-24*Math.sin(v)).toFixed(1)}`;return `<path d="M${f(t-1.3)}A24 24 0 0 0 ${f(t+1.3)}" stroke="#5c3a08" stroke-width="15"/><path d="M${f(t-1.3)}A24 24 0 0 0 ${f(t+1.3)}" stroke="${k}" stroke-width="10"/>`};
+      const[rx,ry]=pj(0,0,R1),half=(t,k)=>{const D=(1-Math.min(1,fit))**2*70;const f=v=>`${(rx+24*Math.cos(v)).toFixed(1)} ${(ry-24*Math.sin(v)).toFixed(1)}`;return `<g transform="translate(${(D*Math.cos(t)).toFixed(1)} ${(-D*Math.sin(t)).toFixed(1)})" opacity="${Math.min(1,.2+fit).toFixed(2)}"><path d="M${f(t-1.3)}A24 24 0 0 0 ${f(t+1.3)}" stroke="#5c3a08" stroke-width="15"/><path d="M${f(t-1.3)}A24 24 0 0 0 ${f(t+1.3)}" stroke="${k}" stroke-width="10"/></g>`};
       const low=a[1]<b[1];
-      s.querySelector('#co').innerHTML=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${back}<path d="${P2([...a,Z],[...a,-Z],[...b,-Z],[...b,Z])}Z" fill="#ffe08a" opacity=".13"/>${side(low)}${side(!low)}${fr}${auto?half(th,'#f2b632')+half(th+Math.PI,'#d07a2c'):ring(R1)+ring(R2)}</g>${on?arrows(LA,o)+arrows(LB,!o)+force(a,o)+force(b,!o):''}`;
+      s.querySelector('#co').innerHTML=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${back}<path d="${P2([...a,Z],[...a,-Z],[...b,-Z],[...b,Z])}Z" fill="#ffe08a" opacity=".13"/>${side(low)}${side(!low)}${fr}${auto?half(th,'#f2b632')+half(th+Math.PI,'#d07a2c'):ring(R1)+ring(R2)}</g>${pow?arrows(LA,o)+arrows(LB,!o)+force(a,o)+force(b,!o):''}`;
       s.querySelector('#bt').style.transform=`rotate(${(auto||!o)?180:0}deg)`;s.querySelector('#lf').setAttribute('transform',`translate(0 ${286-H/GOAL*258})`);
-      const st=!on?['수평으로 멈춰 있음','#93a5a8']:osc?['진동하는 중','#ff8d80']:['한 방향으로 도는 중','#7be0a4'];s.querySelector('#chip').innerHTML=`<rect x="14" y="12" width="186" height="34" rx="17" fill="#0b1a1f" stroke="${st[1]}" stroke-width="2.5"/><circle cx="33" cy="29" r="6" fill="${st[1]}"/><text x="48" y="35" font-size="17" font-weight="700" fill="#fff6e0">${st[0]}</text>`};
-    const step=d=>{const c=Math.cos(th);if(auto&&c*dir<0)dir=-dir;w+=((auto?6.5:2.2)*dir*c-.45*w)*d;th+=w*d;const g=Math.sign(w);if(g&&g!==sg){if(sg)osc=true;sg=g;run0=th}if(osc&&w>0&&th-run0>4.2)osc=false;if(!end)H=clamp(H+w*d,0,GOAL);ph+=d*1.3};
-    loop(d=>{if(on)for(let i=0;i<4;i++)step(d/4);draw();if(end)return;const c=Math.cos(th);
+      s.querySelector('#sw').innerHTML=`<path d="M112 330L${pow?112:88} ${pow?288:294}" stroke="#fff1d8" stroke-width="7" stroke-linecap="round"/><circle cx="112" cy="330" r="7" fill="#ffd166"/><circle cx="112" cy="286" r="7" fill="#ffd166"/>`;
+      const st=!on?[auto?'정류자를 달았다':away?'꼭대기 도착':'수평으로 멈춰 있음',auto||away?'#ffd166':'#93a5a8']:!pow?['전류를 끊음','#93a5a8']:osc?['진동하는 중','#ff8d80']:['한 방향으로 도는 중','#7be0a4'];s.querySelector('#chip').innerHTML=`<rect x="14" y="12" width="186" height="34" rx="17" fill="#0b1a1f" stroke="${st[1]}" stroke-width="2.5"/><circle cx="33" cy="29" r="6" fill="${st[1]}"/><text x="48" y="35" font-size="17" font-weight="700" fill="#fff6e0">${st[0]}</text>`};
+    const step=d=>{const c=Math.cos(th);if(auto&&c*dir<0)dir=-dir;w+=((pow?(auto?4.4:2.2)*dir*c:0)-(pow?.45:2.6)*w)*d;th+=w*d;const g=Math.sign(w);if(g&&g!==sg){if(sg)osc=true;sg=g;run0=th}if(osc&&w>0&&th-run0>4.2)osc=false;if(!end)H=clamp(H+w*d,0,GOAL);ph+=d*1.3};
+    loop(d=>{if(on)for(let i=0;i<4;i++)step(d/4);if(auto&&!on){fit+=d*1.1;H=Math.max(0,H-GOAL*d*.9)}draw();if(end||away)return;const c=Math.cos(th);
+      if(auto){if(H>=GOAL&&!top){top=true;sfx.eye();$('fire').classList.add('now')}
+        $('tip').textContent=top?'꼭대기다! 전류 끊기를 눌러 승강기를 세워라.':pow?`전지를 바꾸지 않아도 한 방향으로 계속 돈다. 돈 바퀴 수 ${(H/6.283).toFixed(1)}`:on?'전류를 끊어 승강기가 멈췄다. 다시 전류를 켜자.':'시작을 누르면 전류가 흐른다.';return}
       $('tip').textContent=!on?'시작을 누르면 코일이 돌기 시작한다.':osc?'코일이 한 방향으로 돌지 못하고 진동한다. 코일이 세로로 서는 순간에 전류의 방향을 바꾸자.':c*dir<-.12?'세로 위치를 지났다. 지금 전류의 방향을 바꾸지 않으면 힘이 회전을 막는다!':`돈 바퀴 수 ${(H/6.283).toFixed(1)} / ${(GOAL/6.283).toFixed(0)}`;
-      if(H>=GOAL){end=true;auto=true;$('fire').disabled=$('st0').disabled=true;$('tip').textContent='';sfx.win();wrap('꼭대기 도착! 이제 정류자를 끼웠더니 반 바퀴마다 저절로 전류 방향이 바뀌며 전동기가 힘차게 돈다. 선풍기와 세탁기, 전기 자동차가 이렇게 움직인다.',3,clear)}});draw()});
+      if(H>=GOAL)tired()});draw()});
   swing(0);
 }
 
