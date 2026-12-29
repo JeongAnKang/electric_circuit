@@ -222,6 +222,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--spark);margin:0}
 .sum{margin:0;padding:14px 16px 14px 34px;background:#fff;color:#0b1a1f;border-radius:6px;box-shadow:inset 0 0 0 2px #e6d3a6}.sum li+li{margin-top:8px}.sum b{color:#a8321d}
 #af label{font-weight:600}.ans{display:flex;gap:8px;align-items:center;margin-top:4px}.ans input{flex:1;height:52px;border:0;border-radius:8px;box-shadow:inset 0 0 0 3px #2f6270;background:#fff;color:#0b1a1f;font-size:20px;font-weight:700;padding:0 14px}.ans .go{min-height:52px}.ans input:disabled{opacity:1;background:var(--lit)}
 @media(max-width:899px){.quiz #left{position:static}}
+.ck{list-style:none;margin:0;padding:10px 12px;background:#fff;border-radius:6px;box-shadow:inset 0 0 0 2px #e6d3a6;font-size:15px;font-weight:600;position:relative;overflow:hidden}.ck li{display:flex;gap:8px;align-items:center}.ck li+li{margin-top:5px}
+.ck svg{width:20px;height:20px;flex:none;fill:none;stroke:#8a9a94;stroke-width:2}.ck .y{color:#0a6b76}.ck .y svg{stroke:#0a6b76;stroke-width:2.6}
+.fx{display:inline-flex;align-items:center;gap:.35em;font:400 25px/1.15 "Cambria Math",Cambria,"Times New Roman",serif;vertical-align:middle}.fr{display:inline-flex;flex-direction:column;text-align:center}.fr i{padding:0 .3em 2px}.fr i+i{border-top:2px solid currentColor;padding-top:3px}
 /* 완료한 회로 비교 */
 #done{margin:14px 10px 0;background:#0b1a1f;box-shadow:inset 0 0 0 2px #2f6270;border-radius:8px;padding:10px 12px;color:var(--ink)}
 #done b{display:block;font-size:15px;margin-bottom:6px}
@@ -535,7 +538,7 @@ const ST=[[
  {r:'병렬로 이은 전구 2개 중 하나를 빼면 남은 전구의 밝기는?',o:['변하지 않는다','더 어두워진다','꺼진다'],w:'남은 전구에 걸리는 전압이 그대로이므로 밝기도 그대로다.',
   t:'병렬에서는 전압이 같고 전류가 나뉜다',s:['각 갈래에 걸리는 전압은 전원의 전압과 <b>같다</b>.','전체 전류는 각 갈래에 흐르는 전류의 <b>합</b>이다.','병렬로 더 많이 이을수록 전체 저항은 작아지고 전체 전류는 세진다. 멀티탭 하나에 전기 기구를 많이 꽂으면 위험한 까닭이다.']},
  {r:'계기의 연결 방법으로 옳은 것은?',o:['전류계는 직렬, 전압계는 병렬','전류계는 병렬, 전압계는 직렬','둘 다 직렬'],w:'전류계는 흐르는 길 가운데에, 전압계는 재려는 부분의 양 끝에 연결한다.',
-  t:'전압과 전류를 재면 저항을 알 수 있다',s:['전류계는 저항이 매우 작고, 전압계는 저항이 매우 크다. 그래서 바르게 연결하면 회로에 거의 영향을 주지 않는다.','전류계를 전지에 바로 연결하면 매우 센 전류가 흘러 고장 난다.','어떤 물체든 <b>저항 = 전압 ÷ 전류</b>로 구한다. 이때 전류는 A 단위로 바꾼다. 1 A = 1000 mA']}],[
+  t:'전압과 전류를 재면 저항을 알 수 있다',s:['전류계는 저항이 매우 작고, 전압계는 저항이 매우 크다. 그래서 바르게 연결하면 회로에 거의 영향을 주지 않는다.','전류계를 전지에 바로 연결하면 매우 센 전류가 흘러 고장 난다.','어떤 물체든 <b>저항 = 전압 ÷ 전류</b>로 구한다. 이때 전류는 A 단위로 바꾼다. 1 A = 1000 mA','<span class="fx" role="img" aria-label="R은 I분의 V"><i>R</i> = <span class="fr"><i>V</i><i>I</i></span></span>']}],[
  {r:'20 Ω 저항에 걸리는 전압을 3 V에서 6 V로 높이면 전류는?',o:['2배가 된다','절반이 된다','변하지 않는다'],w:'0.15 A에서 0.3 A로 2배가 된다.',
   t:'저항이 일정하면 전류는 전압에 비례한다',s:['전압이 2배, 3배가 되면 전류도 2배, 3배가 된다.','가로축을 전압, 세로축을 전류로 그리면 <b>원점을 지나는 직선</b>이 된다. 직선이 가파를수록 저항이 작다.','전압 ÷ 전류의 값은 언제나 일정하다. 이 값이 저항이다.']},
  {r:'전압을 9 V로 두고 저항을 10 Ω에서 15 Ω으로 키우면 전류는?',o:['약해진다','세진다','변하지 않는다'],w:'0.9 A에서 0.6 A로 약해진다.',
@@ -799,23 +802,26 @@ function q3(){
   const mk=(w,o)=>{const P={};w.forEach(k=>P[k]={t:'wire'});for(const k in o)P[k]={t:o[k],d:1,on:true};return P};
   const M=[
    {h:'스위치로 전구를 켜라',p:'전지, 스위치, 전구를 전선으로 이어 한 바퀴를 만들자. 스위치를 닫으면 켜지고 열면 꺼져야 한다.',use:['wire','bat','sw','bulb','del'],
-    ok:P=>litB(P).length===1&&typ(P,'sw').some(k=>P[k].on&&!litB(wo(P,k,{on:false})).length),w:'전류가 흐를 길이 끊김 없이 이어졌다. 스위치를 눌러 여러 번 여닫으며 전구를 살펴보자. ‘전류 흐름’과 ‘전자 흐름’ 버튼을 번갈아 눌러 방향이 어떻게 다른지 비교해 보자.',sol:mk(base,{'h-1-2':'bulb','h-3-1':'bat','h-3-3':'sw'})},
+    ck:P=>[['전구에 불이 켜졌다',litB(P).length>0],['스위치를 열면 전구가 꺼진다',litB(P).length>0&&typ(P,'sw').some(k=>P[k].on&&!litB(wo(P,k,{on:false})).length)]],w:'전류가 흐를 길이 끊김 없이 이어졌다. 스위치를 눌러 여러 번 여닫으며 전구를 살펴보자. ‘전류 흐름’과 ‘전자 흐름’ 버튼을 번갈아 눌러 방향이 어떻게 다른지 비교해 보자.',sol:mk(base,{'h-1-2':'bulb','h-3-1':'bat','h-3-3':'sw'})},
    {h:'전구 2개를 직렬로',p:'한 길 위에 전구 2개를 나란히 넣자. 하나를 빼면 둘 다 꺼져야 한다. 전구를 누르면 돌려 뺄 수 있다.',use:['wire','bat','sw','bulb','del'],
-    ok:P=>{const b=litB(P);return b.length===2&&b.every(k=>!litB(wo(P,k,{off:true})).length)},sol:mk([...base.filter(k=>k!=='h-1-1'&&k!=='h-1-3'),'h-1-2'],{'h-1-1':'bulb','h-1-3':'bulb','h-3-1':'bat','h-3-3':'sw'})},
+    ck:P=>{const b=litB(P);return[[`전구 2개가 켜졌다 (지금 ${b.length}개)`,b.length===2],['전구 하나를 빼면 나머지도 꺼진다',b.length===2&&b.every(k=>!litB(wo(P,k,{off:true})).length)]]},sol:mk([...base.filter(k=>k!=='h-1-1'&&k!=='h-1-3'),'h-1-2'],{'h-1-1':'bulb','h-1-3':'bulb','h-3-1':'bat','h-3-3':'sw'})},
    {h:'전구 2개를 병렬로',p:'한 전구를 빼도 나머지 전구가 계속 켜져 있게 길을 갈라 연결하자.',use:['wire','bat','sw','bulb','del'],
-    ok:P=>{const b=litB(P);return b.length===2&&b.every(k=>litB(wo(P,k,{off:true})).length===1)},w:'병렬연결 성공! 전구 하나를 빼도 다른 갈래로 전류가 흐른다.',sol:mk([...base,'v-0-1','v-0-4','h-0-1','h-0-3'],{'h-1-2':'bulb','h-0-2':'bulb','h-3-1':'bat','h-3-3':'sw'})},
-   {h:'전류와 전압을 재라',p:'전구 1개를 켜고, 전류계 Ⓐ로 전구에 흐르는 전류를, 전압계 Ⓥ로 전구에 걸리는 전압을 재자.',use:['wire','bat','sw','bulb','amp','volt','del'],
-    ok:P=>{const r=solve(P),b=litB(P,r);if(b.length!==1)return false;const i=Math.abs(r.I[b[0]]),v=Math.abs(r.V[b[0]]);return typ(P,'amp').some(k=>Math.abs(Math.abs(r.I[k])-i)<.01)&&typ(P,'volt').some(k=>Math.abs(Math.abs(r.V[k])-v)<.05)},w:'측정 성공! 전류계와 전압계에 값이 나타났다. 두 계기를 어떻게 연결했는지 잘 보자.',sol:mk(['h-1-1','h-1-3','v-1-1','v-2-1','v-2-4','h-3-2','v-0-2','v-0-3'],{'h-1-2':'bulb','h-0-2':'volt','v-1-4':'amp','h-3-1':'bat','h-3-3':'sw'})}];
+    ck:P=>{const b=litB(P);return[[`전구 2개가 켜졌다 (지금 ${b.length}개)`,b.length===2],['전구 하나를 빼도 나머지는 켜져 있다',b.length===2&&b.every(k=>litB(wo(P,k,{off:true})).length===1)]]},w:'병렬연결 성공! 전구 하나를 빼도 다른 갈래로 전류가 흐른다.',sol:mk([...base,'v-0-1','v-0-4','h-0-1','h-0-3'],{'h-1-2':'bulb','h-0-2':'bulb','h-3-1':'bat','h-3-3':'sw'})},
+   {h:'전류와 전압을 재라',p:'전구를 켜고, 전류계 Ⓐ로 전구에 흐르는 전류를, 전압계 Ⓥ로 전구에 걸리는 전압을 재자.',use:['wire','bat','sw','bulb','amp','volt','del'],
+    ck:P=>{ // 켜진 전구가 여러 개여도, 그중 한 전구의 전류와 전압을 바르게 재면 완성
+      const r=solve(P),b=litB(P,r),A=typ(P,'amp').map(k=>Math.abs(r.I[k]||0)),V=typ(P,'volt').map(k=>Math.abs(r.V[k]||0)),ia=k=>A.some(x=>Math.abs(x-Math.abs(r.I[k]))<.01),va=k=>V.some(x=>Math.abs(x-Math.abs(r.V[k]))<.05),both=b.some(k=>ia(k)&&va(k));
+      return[['전구에 불이 켜졌다',b.length>0],['전류계의 값이 전구에 흐르는 전류와 같다',both||b.some(ia)],['전압계의 값이 전구에 걸린 전압과 같다',both||b.some(va)&&!b.some(ia)]]},w:'측정 성공! 전류계와 전압계에 값이 나타났다. 두 계기를 어떻게 연결했는지 잘 보자.',sol:mk(['h-1-1','h-1-3','v-1-1','v-2-1','v-2-4','h-3-2','v-0-2','v-0-3'],{'h-1-2':'bulb','h-0-2':'volt','v-1-4':'amp','h-3-1':'bat','h-3-3':'sw'})}];
   const NAME={wire:'전선',bat:'전지',sw:'스위치',bulb:'전구',amp:'전류계',volt:'전압계',del:'지우개'};
   let P={},mode='e';
   const icon=t=>`<svg viewBox="48 14 104 72" aria-hidden="true">${t==='del'?'<g transform="translate(100 50) rotate(-24)"><path d="M-36 -15H8V15H-36A7 7 0 0 1 -43 8V-8A7 7 0 0 1 -36 -15Z" fill="#ff9d92"/><path d="M8 -15H36A7 7 0 0 1 43 -8V8A7 7 0 0 1 36 15H8Z" fill="#3a6ea5"/><path d="M-38 -9H38" stroke="#fff6" stroke-width="5"/></g><path d="M62 82H138" stroke="#a9c6cc" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 9"/>':part('h-0-0',{t,d:1,on:false,icon:true},{I:{'h-0-0':t==='bulb'?.15:0},V:{}})}</svg>`;
   const mis=k=>go(()=>{
     const m=M[k];let tool='wire',ghost=false,res=solve(P),end=false,dots=[];
-    panel(`${k+1} / 4 미션`,m.h,m.p,`<div class="parts" id="tl">${m.use.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}">${icon(t)}${NAME[t]}</button>`).join('')}</div><p style="font-size:14px">부품을 고르고 점과 점 사이를 누르면 놓인다. 전선은 쭉 끌어서 그릴 수 있다. 스위치는 누르면 여닫고, 전지는 누르면 방향이 바뀐다.</p><button class="alt" id="clr">판 비우기</button><div class="row flow" id="fw"><button data-m="i"><svg viewBox="-14 -14 28 28" aria-hidden="true">${CU}</svg>전류 흐름</button><button data-m="e"><svg viewBox="-14 -14 28 28" aria-hidden="true">${EL}</svg>전자 흐름</button></div><p id="fn" style="font-size:14px"></p>`);
+    panel(`${k+1} / 4 미션`,m.h,m.p,`<ul class="ck" id="ck" aria-label="완성 조건"></ul><div class="parts" id="tl">${m.use.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}">${icon(t)}${NAME[t]}</button>`).join('')}</div><p style="font-size:14px">부품을 고르고 점과 점 사이를 누르면 놓인다. 전선은 쭉 끌어서 그릴 수 있다. 스위치는 누르면 여닫고, 전지는 누르면 방향이 바뀐다.</p><button class="alt" id="clr">판 비우기</button><div class="row flow" id="fw"><button data-m="i"><svg viewBox="-14 -14 28 28" aria-hidden="true">${CU}</svg>전류 흐름</button><button data-m="e"><svg viewBox="-14 -14 28 28" aria-hidden="true">${EL}</svg>전자 흐름</button></div><p id="fn" style="font-size:14px"></p>`);
     const grid=Array.from({length:RO*CO},(_,i)=>`<circle cx="${i%CO*100+50}" cy="${Math.floor(i/CO)*100+50}" r="8" fill="#5b8a96"/>`).join('');
     const s=svg(`<rect width="600" height="400" fill="#0b1a1f"/><g id="gh" opacity=".3"></g><g id="pt"></g>${grid}<g id="el"></g>`,undefined,'drag');
     const draw=()=>{res=solve(P);s.querySelector('#gh').innerHTML=ghost?Object.keys(m.sol).filter(q=>!P[q]).map(q=>part(q,m.sol[q])).join(''):'';s.querySelector('#pt').innerHTML=Object.keys(P).sort((a,b)=>(P[a].t==='bulb')-(P[b].t==='bulb')).map(q=>part(q,P[q],res)).join('');
       dots=Object.keys(P).filter(q=>(P[q].t==='wire'||P[q].t==='sw')&&Math.abs(res.I[q]||0)>.005);s.querySelector('#el').innerHTML=dots.map(()=>`<g transform="translate(-99 0)">${mode==='e'?EL:CU}</g>`.repeat(2)).join('');
+      if(!end&&$('ck'))$('ck').innerHTML=m.ck(P).map(([t,v])=>`<li class="${v?'y':''}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="4"/>${v?'<path d="M5 10.5L8.5 14L15 6.5"/>':''}</svg>${t}<span style="position:absolute;left:-9999px">${v?' 완료':' 아직'}</span></li>`).join('');
       const live=dots.length>0;if(!$('fw'))return;$('fw').querySelectorAll('button').forEach(b=>{b.disabled=!live;b.setAttribute('aria-pressed',live&&b.dataset.m===mode)});
       $('fn').textContent=!live&&end?'스위치가 열려 회로가 끊겼다. 전류가 흐르지 않아 전구가 꺼진다.':!live?'회로가 이어져 전류가 흐르면 두 흐름을 골라 볼 수 있다.':mode==='e'?'전자는 전지의 (−)극에서 나와 도선을 따라 (+)극 쪽으로 이동한다.':'전류는 전지의 (+)극에서 나와 도선을 따라 (−)극 쪽으로 흐른다. 전자의 이동 방향과 반대다.'};
     $('fw').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;mode=b.dataset.m;sfx.tap();draw()};
@@ -827,7 +833,7 @@ function q3(){
       else if(first||tool==='wire'){P[q]={t:tool,d:1,on:false};sfx.tap()}
       draw()};
     const fin=()=>{if(!down)return;down=false;if(solve(P).short){P=snap;draw();sfx.zap();sfx.no();$('scene').classList.remove('hurt');void $('scene').offsetWidth;$('scene').classList.add('hurt');return say('합선! 전구 같은 저항 없이 전지의 두 극이 바로 이어져 너무 센 전류가 흘렀다. 방금 한 일을 되돌렸다.','bad')}
-      if(m.ok(P)&&!end){end=true;S.cir[k]=JSON.parse(JSON.stringify(P));save();doneDraw();ghostOn=null;sfx.ok();$('tl').querySelectorAll('button').forEach(b=>b.disabled=true);$('clr').disabled=true;const nx=()=>{if(k>=1)P={};k<3?mis(k+1):clear()};m.w?wrap(m.w,k,nx):study(k,nx)}};
+      if(m.ck(P).every(c=>c[1])&&!end){end=true;S.cir[k]=JSON.parse(JSON.stringify(P));save();doneDraw();ghostOn=null;sfx.ok();$('tl').querySelectorAll('button').forEach(b=>b.disabled=true);$('clr').disabled=true;const nx=()=>{if(k>=1)P={};k<3?mis(k+1):clear()};m.w?wrap(m.w,k,nx):study(k,nx)}};
     s.onpointerdown=e=>{if(end){const q=edge(e);if(P[q]?.t==='sw'){P[q]={...P[q],on:!P[q].on};tone(P[q].on?700:420,.06,'square',.05);draw()}return} // 미션을 끝낸 뒤에도 스위치는 계속 여닫을 수 있다
       s.setPointerCapture(e.pointerId);down=true;last=null;snap={...P};put(edge(e),true)};s.onpointermove=e=>{if(down&&!end&&(tool==='wire'||tool==='del')){const[x,y]=at(s,e),q=edge(e);if(q&&q!==last){const[a,b]=ends(q),mx=(a[1]+b[1])*50+50,my=(a[0]+b[0])*50+50;if(Math.hypot(x-mx,y-my)<34)put(q,false)}}};s.onpointerup=s.onpointercancel=fin;
     $('tl').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tool=b.dataset.t;sfx.tap();$('tl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
