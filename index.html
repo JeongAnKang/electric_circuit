@@ -1068,7 +1068,7 @@ function q6(){
     let press=()=>on?flip():begin();$('st0').onclick=begin;$('fire').onclick=flip;key=e=>{if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)press()}};
     /* 손으로 꼭대기까지 올린 뒤: 정류자를 달고 전류만 켜고 끈다 */
     const tired=()=>{on=pow=false;away=1;$('fire').disabled=$('st0').disabled=true;$('tip').textContent='꼭대기 도착!';sfx.win();press=()=>{};
-      $('scene').insertAdjacentHTML('beforeend','<div class="tired" id="big"><p>전지를 계속 바꾸어 주느라 힘들다!</p><p><b>자동으로 바꾸어 주는 장치,<br>정류자를 달아 주자.</b></p><button class="go" id="add">정류자 달기</button></div>');$('add').onclick=attach;$('add').focus({preventScroll:true})};
+      $('scene').insertAdjacentHTML('beforeend','<div class="tired" id="big"><p>‘전류 방향 바꾸기’ 버튼을<br>계속 누르느라 힘들다!</p><p><b>전류의 방향을 자동으로 바꾸어 주는 장치,<br>정류자를 달아 주자.</b></p><button class="go" id="add">정류자 달기</button></div>');$('add').onclick=attach;$('add').focus({preventScroll:true})};
     const attach=()=>{sfx.ok();$('big').remove();reset();auto=true;away=0;fit=0;H=GOAL;
       panel('마지막 단계','정류자를 달았다!','정류자는 <b>둘로 갈라진 금속 고리</b>이다. 코일이 반 바퀴 돌 때마다 고리에 닿는 브러시가 서로 바뀌어, 전지를 그대로 두어도 코일에 흐르는 전류의 방향이 저절로 바뀐다. 시작을 눌러 전류를 켜고, 승강기가 꼭대기에 닿으면 전류를 끊어라.','<p id="tip"></p>');
       const a=$('st0'),b=$('fire');a.className=b.className='go';a.textContent='시작 (전류 켜기)';b.textContent='전류 끊기';a.disabled=false;b.disabled=true;$('scene').querySelector('.mt').style.gridTemplateColumns='1fr 1fr';
