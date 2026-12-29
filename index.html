@@ -678,6 +678,13 @@ function scope(){ // 검전기 그림: 고무마개를 끼운 유리병 속에 �
   <g id="es"></g>`}
 const leaf=(s,a)=>{s.querySelector('#l1').setAttribute('transform',`rotate(${a} 300 258)`);s.querySelector('#l2').setAttribute('transform',`rotate(${-a} 300 258)`)};
 const rod=(id,x,y,c,t)=>`<g id="${id}" transform="translate(${x} ${y})"><rect x="-70" y="-16" width="140" height="32" rx="16" fill="${c}"/><rect x="-58" y="-11" width="116" height="7" rx="3" fill="#fff5"/><text y="8" font-size="22" text-anchor="middle" fill="#0b1a1f">${t}</text></g>`;
+/* 옆으로 누워 구르는 알루미늄 캔. 앞면은 (0,0)이 중심인 반지름 46의 원이고, 몸통은 오른쪽 위 뒤로 뻗는다. a는 구른 각도 */
+function canArt(a){const R0=46,ox=62,oy=-18,L=Math.hypot(ox,oy),nx=-oy/L,ny=ox/L,P=(t,s2,k=1)=>`${(ox*t+nx*R0*s2*k).toFixed(1)} ${(oy*t+ny*R0*s2*k).toFixed(1)}`;
+  const band=(t0,t1,f,k=1)=>`<path d="M${P(t0,1,k)}L${P(t1,1,k)}A${R0*k} ${R0*k} 0 0 0 ${P(t1,-1,k)}L${P(t0,-1,k)}A${R0*k} ${R0*k} 0 0 1 ${P(t0,1,k)}Z" fill="${f}"/>`; // 몸통을 두른 띠
+  let m='';for(let i=0;i<8;i++){const q=a+i*Math.PI/4,c=Math.cos(q),z=Math.sin(q),v=(c*ox+z*oy)/L;if(v>.12){const f=t=>`${(ox*t+c*R0).toFixed(1)} ${(oy*t+z*R0).toFixed(1)}`;m+=`<path d="M${f(.3)}L${f(.72)}" stroke="#ffe7a3" stroke-width="${(1.5+5*v).toFixed(1)}" stroke-linecap="round" opacity="${(.35+.6*v).toFixed(2)}"/>`}}
+  return band(0,1,'url(#cB)')+band(.13,.89,'url(#cL)')+m+`<path d="M${P(.93,1)}A${R0} ${R0} 0 0 0 ${P(.93,-1)}" fill="none" stroke="#5b666c" stroke-width="2" opacity=".6"/>
+  <circle r="46" fill="#98a4aa"/><circle r="46" fill="none" stroke="#f4f7f8" stroke-width="3"/><circle r="40" fill="#6f7b82"/><circle r="38.5" fill="url(#cF)"/><circle r="33" fill="none" stroke="#8b979d" stroke-width="1.5" opacity=".8"/><path d="M-30 -22A37 37 0 0 1 4 -37" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <g transform="rotate(${(a*180/Math.PI).toFixed(1)})"><path d="M-9 -29Q0 -33 9 -29L8 -9Q0 -5 -8 -9Z" fill="#7d8990" stroke="#5f6b72" stroke-width="1.5"/><rect x="-8" y="-8" width="16" height="32" rx="8" fill="#e6ebed" stroke="#78848a" stroke-width="2"/><ellipse cy="15" rx="4" ry="5" fill="#808c93"/><circle cy="-1" r="3.5" fill="#9aa6ac" stroke="#6a767d" stroke-width="1.2"/></g>`}
 function q2(){
   const st1=()=>go(()=>{
     panel('1 / 3 단계','금속박을 벌려라','(−)로 대전된 막대를 끌어 검전기의 금속판에 가까이 가져가자. 금속판에 닿으면 안 된다.');
@@ -688,22 +695,31 @@ function q2(){
     key=e=>{const m={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]}[e.key];if(m&&!end){e.preventDefault();p=[p[0]+m[0],p[1]+m[1]];mv();upd()}};
     loop(d=>{if(end)return;T=upd()>.7?T+d:0;if(T>.7){end=true;sfx.zap();study(0,st2,()=>{s.querySelector('#es').innerHTML=[250,283,317,350].map(x=>chg(x,121,1)).join('')+[[268,297],[250,323],[332,297],[350,323]].map(a=>chg(...a,-1)).join('')})}})});
   const st2=()=>go(()=>{
-    panel('2 / 3 단계','캔을 굴려 스위치를 눌러라','대전된 막대를 알루미늄 캔에 가까이 하면 캔이 끌려온다. 막대가 캔에 닿지 않게 조심하며 노란 발판 위에 1초 동안 세워 두자.','<div class="tm"><i id="pw" style="width:0"></i></div>');
-    const s=svg(`<path d="M0 316H600V400H0Z" fill="#1f3f49"/><path d="M0 316H600V326H0Z" fill="#2f6270"/><rect x="436" y="306" width="110" height="14" rx="4" fill="#ffd166"/><text x="491" y="356" font-size="20" text-anchor="middle" fill="#ffd166">발판</text>
-     <g id="can"><circle r="46" fill="#c7cdd1"/><circle r="38" fill="#a4adb3"/><path d="M-30 -6H30M0 -34V34" stroke="#7d878e" stroke-width="5"/><circle r="9" fill="#e7ebee"/></g><g id="cs"></g>${rod('rd',300,80,'#66b9ff','(−)막대')}`,undefined,'drag');
+    panel('2 / 3 단계','캔을 굴려 발판에 올려라','대전된 막대를 알루미늄 캔에 가까이 하면 캔이 끌려온다. 막대가 캔에 닿지 않게 조심하며 노란 발판 위에 1초 동안 세워 두자.','<div class="tm"><i id="pw" style="width:0"></i></div>');
+    const s=svg(`<defs><linearGradient id="cB" x1="-13" y1="-44" x2="13" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8d989e"/><stop offset=".2" stop-color="#f7fafb"/><stop offset=".42" stop-color="#c3ccd1"/><stop offset=".75" stop-color="#7c888f"/><stop offset="1" stop-color="#4b565c"/></linearGradient>
+      <linearGradient id="cL" x1="-13" y1="-44" x2="13" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8f3324"/><stop offset=".2" stop-color="#ff9a80"/><stop offset=".42" stop-color="#dc5a41"/><stop offset=".75" stop-color="#a23a28"/><stop offset="1" stop-color="#5f1f15"/></linearGradient>
+      <linearGradient id="cF" x1="-34" y1="-34" x2="34" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f7f8"/><stop offset=".5" stop-color="#b9c3c8"/><stop offset="1" stop-color="#87939a"/></linearGradient>
+      <linearGradient id="fl" x1="0" y1="270" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#234a55"/><stop offset="1" stop-color="#3b6d7a"/></linearGradient>
+      <linearGradient id="pT" x1="430" y1="282" x2="560" y2="306" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#ffc83d"/></linearGradient></defs>
+     <path d="M0 270H600V400H0Z" fill="url(#fl)"/><path d="M0 270H600" stroke="#5b98a6" stroke-width="2"/><path d="M0 400L95 270M120 400L186 270M240 400L277 270M360 400L368 270M480 400L459 270M600 400L550 270M0 292H600M0 334H600" stroke="#1b3b45" stroke-width="2.5" opacity=".75"/>
+     <path d="M400 324L462 300H650L588 324Z" fill="#04090b" opacity=".4"/>
+     <path d="M572 316L634 298L602 288L542 306Z" fill="#c98a1c"/><path d="M440 306L502 288H604L542 306Z" fill="url(#pT)"/><path d="M410 316L472 298L502 288L440 306Z" fill="#ffdc85"/><path d="M410 316L440 306H542L572 316V328H410Z" fill="#b0720f"/><path d="M410 316L440 306H542L572 316" fill="none" stroke="#fff3c8" stroke-width="2.5" stroke-linejoin="round"/>
+     <path id="pL" d="M456 303L502 290H590L545 303Z" fill="#fff6c9" opacity="0"/><path d="M541 290L505 297H523L500 304L545 296H527Z" fill="#7a4a06"/><text x="491" y="358" font-size="22" text-anchor="middle" fill="#ffd166">발판</text>
+     <g id="sh"></g><g id="can"></g><g id="cs"></g>${rod('rd',300,80,'#66b9ff','(−)막대')}`,undefined,'drag');
     let x=90,v=0,p=[300,80],on=false,T=0,end=false,lock=0;
     s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);on=true;s.onpointermove(e)};s.onpointermove=e=>{if(on)p=at(s,e)};s.onpointerup=()=>on=false;
     key=e=>{const m={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]}[e.key];if(m){e.preventDefault();p=[p[0]+m[0],p[1]+m[1]]}};
     loop(d=>{if(end)return;p=[clamp(p[0],70,530),clamp(p[1],20,290)];const dx=p[0]-x,ex=Math.max(0,Math.abs(dx)-70)*Math.sign(dx),dy=p[1]-270,D=Math.hypot(ex,dy);let f=0;lock-=d;
-      if(D<56&&lock<0){lock=1.5;v=-Math.sign(dx||1)*160;p=[p[0],60];on=false;say('닿았다! 접촉하면 전자가 캔으로 옮겨 가 유도 상태가 깨진다. 거리를 두고 끌어 보자.','bad');if(hurt())return}
+      if(D<62&&lock<0){lock=1.5;v=-Math.sign(dx||1)*160;p=[p[0],60];on=false;say('닿았다! 접촉하면 전자가 캔으로 옮겨 가 유도 상태가 깨진다. 거리를 두고 끌어 보자.','bad');if(hurt())return}
       if(D<230&&lock<0)f=Math.sign(dx)*Math.min(1,Math.abs(dx)/40)*520*Math.pow(1-D/230,.8);
       v+=(f-v*1.6)*d;x+=v*d;if(x<50){x=50;v=Math.abs(v)*.3}if(x>550){x=550;v=-Math.abs(v)*.3}
-      s.querySelector('#can').setAttribute('transform',`translate(${x} 270) rotate(${x*1.25})`);s.querySelector('#rd').setAttribute('transform',`translate(${p})`);
+      const cy=270-10*Math.min(clamp((x-410)/30,0,1),clamp((572-x)/30,0,1)); // 발판에 올라서면 그만큼 높아진다
+      s.querySelector('#can').setAttribute('transform',`translate(${x} ${cy})`);s.querySelector('#can').innerHTML=canArt(x/46);s.querySelector('#sh').innerHTML=`<path d="M${x-34} ${cy+47}L${x+26} ${cy+30}H${x+98}L${x+38} ${cy+47}Z" fill="#04090b" opacity=".45"/>`;s.querySelector('#rd').setAttribute('transform',`translate(${p})`);
       /* 막대에서 가장 가까운 점을 향한 쪽에 (+), 정반대쪽에 (−). 가까울수록 많이 유도된다 */
-      const th=Math.atan2(p[1]-270,clamp(x,p[0]-56,p[0]+56)-x),n=D<95?3:D<150?2:1,arc=(a,q)=>Array.from({length:n},(_,i)=>{const b=a+(i-(n-1)/2)*.68;return chg(x+Math.cos(b)*33,270+Math.sin(b)*33,q,10)}).join('');
+      const th=Math.atan2(p[1]-cy,clamp(x,p[0]-56,p[0]+56)-x),n=D<95?3:D<150?2:1,arc=(a,q)=>Array.from({length:n},(_,i)=>{const b=a+(i-(n-1)/2)*.68;return chg(x+Math.cos(b)*31,cy+Math.sin(b)*31,q,10)}).join('');
       s.querySelector('#cs').innerHTML=D<230&&lock<0?arc(th,1)+arc(th+Math.PI,-1):'';
-      const inn=Math.abs(x-491)<48;T=inn?T+d:0;$('pw').style.width=Math.min(100,T*100)+'%';
-      if(T>1){end=true;sfx.ok();wrap('스위치가 눌렸다! 전하를 띠지 않던 캔이 막대에 끌려왔다.',1,st3)}})});
+      const inn=Math.abs(x-491)<48;T=inn?T+d:0;$('pw').style.width=Math.min(100,T*100)+'%';s.querySelector('#pL').setAttribute('opacity',inn?.35+Math.min(1,T)*.6:0);
+      if(T>1){end=true;sfx.ok();wrap('발판에 올렸다! 전하를 띠지 않던 캔이 막대에 끌려왔다.',1,st3)}})});
   const st3=()=>go(()=>{
     let ans;do ans=[0,0,0,0].map(()=>pick([1,-1]));while(new Set(ans).size<2);const g=[0,0,0,0],N='가나다라';
     panel('3 / 3 단계','막대 4개의 전하를 밝혀라','이 검전기는 이미 (−)전하로 대전되어 금속박이 벌어져 있다. 막대를 하나씩 끌어 가까이 해 보고, 금속박의 움직임으로 전하를 알아내자.',`${ans.map((_,i)=>`<div class="row"><b style="width:4em">막대 ${N[i]}</b><button data-i="${i}" data-v="1" aria-pressed="false">(+)</button><button data-i="${i}" data-v="-1" aria-pressed="false">(−)</button></div>`).join('')}<button class="go" id="try">금고 열기</button>`);
