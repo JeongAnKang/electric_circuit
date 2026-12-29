@@ -730,7 +730,7 @@ function q2(){
     key=e=>{const i='1234'.indexOf(e.key);if(i>=0){pos.forEach((_,j)=>pos[j]=[...home[j]]);pos[i]=[300,80]}};
     loop(d=>{let t=20;pos.forEach((p,i)=>{s.querySelector('#r'+i).setAttribute('transform',`translate(${p})`);const D=Math.hypot(Math.max(0,Math.abs(p[0]-300)-60),p[1]-104),f=clamp((130-D)/100,0,1);t-=ans[i]*18*f});a+=(clamp(t,1,42)-a)*Math.min(1,d*8);leaf(s,a)});
     $('panel').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx.tap();g[b.dataset.i]=+b.dataset.v;$('panel').querySelectorAll(`[data-i="${b.dataset.i}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))});
-    $('try').onclick=()=>{if(g.includes(0))return say('막대 4개의 전하를 모두 골라야 한다.');const w=g.filter((x,i)=>x!==ans[i]).length;if(w){say(`${w}개가 틀렸다. 더 벌어지면 검전기와 같은 전하, 오므라들면 다른 전하다.`,'bad');return hurt()}$('try').disabled=true;sfx.ok();wrap('금고가 열렸다! 같은 (−)막대는 금속박을 더 벌리고, (+)막대는 오므라들게 한다.',2,clear)}});
+    $('try').onclick=()=>{if(g.includes(0))return say('막대 4개의 전하를 모두 골라야 한다.');const w=g.filter((x,i)=>x!==ans[i]).length;if(w){say(`${w}개가 틀렸다. 더 벌어지면 검전기와 같은 전하, 오므라들면 다른 전하다.`,'bad');return hurt()}$('try').disabled=true;sfx.ok();wrap('금고가 열렸다! (−)막대는 전자를 금속박으로 더 밀어내므로 금속박은 강하게 (−)로 대전되어 더 벌어진다. (+)막대는 금속박의 전자를 끌어오므로 금속박은 (−)전하량이 약해져서 일단 오므라든다.',2,clear)}});
   st1();
 }
 
